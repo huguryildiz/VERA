@@ -215,4 +215,39 @@ describe("AuthProvider", () => {
     });
     expect(screen.getByTestId("is-super").textContent).toBe("true");
   });
+
+  qaTest("auth.provider.06", async () => {
+    vi.useFakeTimers();
+    try {
+      const { getSession } = await import("@/shared/api");
+      const mockSession = {
+        user: { id: "u-slow", email: "slow@example.com", new_email: null, user_metadata: {} },
+        access_token: "tok",
+        expires_at: Date.now() / 1000 + 3600,
+      };
+      // Capture the auth listener so a duplicate event can be fired mid-bootstrap.
+      let authCb = null;
+      mockOnAuthStateChange.mockImplementation((cb) => {
+        authCb = cb;
+        return { data: { subscription: { unsubscribe: vi.fn() } } };
+      });
+      mockGetSession.mockResolvedValue({ data: { session: mockSession } });
+      // Memberships fetch never settles: simulates a stalled database.
+      getSession.mockImplementation(() => new Promise(() => {}));
+
+      renderProvider();
+      // Let the initial session reach the hung bootstrap.
+      await act(async () => { await vi.advanceTimersByTimeAsync(50); });
+      expect(screen.getByTestId("loading").textContent).toBe("true");
+
+      // Duplicate SIGNED_IN for the same user collapses into the in-flight bootstrap.
+      await act(async () => { await authCb("SIGNED_IN", mockSession); });
+
+      // Safety net must still fire at 4 s and release the loading gate.
+      await act(async () => { await vi.advanceTimersByTimeAsync(4100); });
+      expect(screen.getByTestId("loading").textContent).toBe("false");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });

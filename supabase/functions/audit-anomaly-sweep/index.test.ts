@@ -257,6 +257,90 @@ Deno.test(
   },
 );
 
+/** Same fingerprint the sweep stores: SHA-256 of sorted id|stored|expected lines. */
+async function fingerprint(broken: Array<Record<string, string>>): Promise<string> {
+  const parts = broken.map((o) => `${o.id ?? ""}|${o.stored ?? ""}|${o.expected ?? ""}`).sort();
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(parts.join("\n")));
+  return Array.from(new Uint8Array(digest)).map((x) => x.toString(16).padStart(2, "0")).join("");
+}
+
+// qa: edge.real.audit.12
+Deno.test(
+  "audit-anomaly-sweep — same chain break set already reported in last 24h is not written again",
+  async () => {
+    const handler = await setup();
+    const broken = [
+      { id: "row-1", stored: "s1", expected: "e1" },
+      { id: "row-2", stored: "s2", expected: "e2" },
+    ];
+    setMockConfig({
+      rpc: { _audit_verify_chain_internal: { data: broken, error: null } },
+      tables: {
+        audit_logs: {
+          // A previous sweep already wrote this exact break set.
+          selectList: {
+            data: [{
+              action: "security.chain.broken",
+              details: { broken_count: 2, break_fingerprint: await fingerprint(broken) },
+            }],
+            error: null,
+          },
+          insert: { data: null, error: null },
+        },
+      },
+    });
+    const res = await handler(cronRequest());
+    assertEquals(res.status, 200);
+    const body = await readJson(res) as { chain_ok: boolean };
+    // The chain is still reported as broken in the response...
+    assertEquals(body.chain_ok, false);
+    // ...but no duplicate critical row is written.
+    const chainRows = insertedAnomalyRows().filter((r) => r.action === "security.chain.broken");
+    assertEquals(chainRows.length, 0);
+  },
+);
+
+// qa: edge.real.audit.13
+Deno.test(
+  "audit-anomaly-sweep — a new break with the same count and earliest row is still written",
+  async () => {
+    const handler = await setup();
+    // Previously reported {row-1, row-2}; now {row-1, row-3}: same count and
+    // same earliest row, but a different break set.
+    const previous = [
+      { id: "row-1", stored: "s1", expected: "e1" },
+      { id: "row-2", stored: "s2", expected: "e2" },
+    ];
+    const current = [
+      { id: "row-1", stored: "s1", expected: "e1" },
+      { id: "row-3", stored: "s3", expected: "e3" },
+    ];
+    setMockConfig({
+      rpc: { _audit_verify_chain_internal: { data: current, error: null } },
+      tables: {
+        audit_logs: {
+          selectList: {
+            data: [{
+              action: "security.chain.broken",
+              details: { broken_count: 2, break_fingerprint: await fingerprint(previous) },
+            }],
+            error: null,
+          },
+          insert: { data: null, error: null },
+        },
+      },
+    });
+    const res = await handler(cronRequest());
+    assertEquals(res.status, 200);
+    const chainRows = insertedAnomalyRows().filter((r) => r.action === "security.chain.broken");
+    assertEquals(chainRows.length, 1);
+    assertEquals(
+      (chainRows[0].details as { break_fingerprint: string }).break_fingerprint,
+      await fingerprint(current),
+    );
+  },
+);
+
 // qa: edge.audit-anomaly-sweep.schema.success
 Deno.test(
   "audit-anomaly-sweep — success response parses against SuccessResponseSchema",

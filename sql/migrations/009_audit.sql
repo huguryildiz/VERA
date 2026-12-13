@@ -368,7 +368,16 @@ BEGIN
 
     v_expected := encode(sha256(v_chain_input::bytea), 'hex');
 
-    IF v_row.row_hash IS DISTINCT FROM v_expected THEN
+    -- A mismatch is reported unless it is a documented known break whose
+    -- stored hash and recomputed hash are both exactly as recorded (a changed
+    -- field or a changed predecessor alters the recomputed hash).
+    IF v_row.row_hash IS DISTINCT FROM v_expected
+       AND NOT EXISTS (
+         SELECT 1 FROM audit_chain_known_breaks k
+         WHERE k.audit_log_id  = v_row.id
+           AND k.stored_hash   = v_row.row_hash
+           AND k.expected_hash = v_expected
+       ) THEN
       v_broken := v_broken || jsonb_build_array(
         jsonb_build_object(
           'id',         v_row.id,
@@ -496,8 +505,22 @@ GRANT EXECUTE ON FUNCTION public.rpc_admin_verify_audit_chain(UUID) TO authentic
 -- spikes; results are written back to audit_logs by the Edge Function.
 --
 -- Requires: pg_cron enabled on the project (Supabase default: enabled).
--- The URL and X-Cron-Secret must match the Edge Function's deployment env vars.
--- Replace <project-ref> and <AUDIT_SWEEP_SECRET> before applying.
+-- The cron command reads two vault.secrets entries by name, the same way
+-- auto-backup-daily does (see 008_platform.sql), so no project-specific value
+-- is hard-coded here. Required post-deploy steps (per project):
+--
+--   1. Insert the shared secret into vault (supabase_url is already seeded
+--      for auto-backup-daily):
+--        SELECT vault.create_secret(
+--          '<random-64-hex-string>',
+--          'audit_sweep_secret',
+--          'Shared secret for audit-anomaly-sweep-hourly cron → X-Cron-Secret header');
+--
+--   2. Set the same value as the edge function env var:
+--        supabase secrets set --project-ref <project-ref> \
+--          AUDIT_SWEEP_SECRET=<same-value-as-vault-audit_sweep_secret>
+--
+-- Until both are in place the function rejects the call with 401.
 
 DO $$ BEGIN
   IF EXISTS (SELECT 1 FROM pg_available_extensions WHERE name = 'pg_net') THEN
@@ -515,14 +538,16 @@ DO $guard$ BEGIN
       'audit-anomaly-sweep-hourly',
       '0 * * * *',
       $job$
-      SELECT extensions.http_post(
-        url := 'https://<project-ref>.supabase.co/functions/v1/audit-anomaly-sweep',
-        headers := jsonb_build_object(
-          'Content-Type', 'application/json',
-          'X-Cron-Secret', '<AUDIT_SWEEP_SECRET>'
-        ),
-        body := '{}'::jsonb
-      )
+      SELECT
+        net.http_post(
+          url     := (SELECT decrypted_secret FROM vault.decrypted_secrets WHERE name = 'supabase_url' LIMIT 1)
+                     || '/functions/v1/audit-anomaly-sweep',
+          headers := jsonb_build_object(
+            'Content-Type',  'application/json',
+            'X-Cron-Secret', (SELECT decrypted_secret FROM vault.decrypted_secrets WHERE name = 'audit_sweep_secret' LIMIT 1)
+          ),
+          body    := '{}'::JSONB
+        ) AS request_id;
       $job$
     );
   END IF;

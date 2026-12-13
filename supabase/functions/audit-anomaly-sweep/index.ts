@@ -15,7 +15,8 @@
 //
 // Deduplication: anomalies already written in the last 2 h are skipped.
 // Chain verification: _audit_verify_chain_internal(null) runs each sweep;
-//   broken links write a security.chain.broken row (severity=critical).
+//   broken links write a security.chain.broken row (severity=critical),
+//   at most once per 24 h for the same set of breaks.
 //
 // External-sink retry pass (P2.11): unsynced audit_logs rows older than 5 min
 //   are re-POSTed to AUDIT_SINK_WEBHOOK_URL. Marks synced_to_ext=true on success.
@@ -62,6 +63,19 @@ function detailsDedupKey(details: Record<string, unknown>): string {
     (details.organization_id as string) ||
     "__global__";
   return `${type}:${discriminator}`;
+}
+
+/** SHA-256 over the sorted (id, stored, expected) triples of all broken links. */
+async function chainBreakFingerprint(broken: unknown[]): Promise<string> {
+  const parts = broken
+    .map((b) => {
+      const o = (b || {}) as Record<string, unknown>;
+      return `${o.id ?? ""}|${o.stored ?? ""}|${o.expected ?? ""}`;
+    })
+    .sort();
+  const bytes = new TextEncoder().encode(parts.join("\n"));
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  return Array.from(new Uint8Array(digest)).map((x) => x.toString(16).padStart(2, "0")).join("");
 }
 
 Deno.serve(async (req: Request) => {
@@ -281,7 +295,37 @@ Deno.serve(async (req: Request) => {
     const broken: unknown[] = Array.isArray(chainResult) ? chainResult : (chainResult?.broken_links ?? chainResult?.broken ?? []);
     chainOk = broken.length === 0;
 
+    // Dedup: skip the write when the exact same set of breaks was already
+    // reported in the last 24 hours. The fingerprint covers every broken
+    // (id, stored, expected) triple, so any new or changed break alerts at
+    // once. If the dedup read fails, fail open and write.
+    let chainAlreadyReported = false;
+    let breakFingerprint: string | null = null;
     if (!chainOk) {
+      breakFingerprint = await chainBreakFingerprint(broken);
+      const chainDedupWindow = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+      const { data: recentChainRows, error: chainDedupErr } = await service
+        .from("audit_logs")
+        .select("action, details")
+        .eq("action", "security.chain.broken")
+        .gte("created_at", chainDedupWindow);
+
+      if (chainDedupErr) {
+        console.error("audit-anomaly-sweep: chain.broken dedup read failed:", chainDedupErr);
+      } else {
+        chainAlreadyReported = (recentChainRows || []).some(
+          (r: { action?: string; details?: Record<string, unknown> | null }) => {
+            if (r.action !== "security.chain.broken") return false;
+            return (r.details || {}).break_fingerprint === breakFingerprint;
+          },
+        );
+      }
+      if (chainAlreadyReported) {
+        console.log(`audit-anomaly-sweep: chain.broken dedup skip (count=${broken.length})`);
+      }
+    }
+
+    if (!chainOk && !chainAlreadyReported) {
       const { error: chainWriteErr } = await service.from("audit_logs").insert({
         action: "security.chain.broken",
         organization_id: null,
@@ -294,6 +338,7 @@ Deno.serve(async (req: Request) => {
         details: {
           broken_count: broken.length,
           earliest_break: broken[0],
+          break_fingerprint: breakFingerprint,
         },
         diff: null,
         ip_address: null,

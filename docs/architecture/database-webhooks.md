@@ -134,14 +134,17 @@ Until set, the function silently skips forwarding.
 
 ## Cron-Scheduled Edge Function: `audit-anomaly-sweep`
 
-Not a webhook — triggered by the Supabase Edge Function scheduler (cron). Listed here for
-completeness as it is part of the audit infrastructure.
+Not a webhook — triggered by the `pg_cron` job `audit-anomaly-sweep-hourly`, defined in
+`sql/migrations/009_audit.sql`. Listed here for completeness as it is part of the audit
+infrastructure.
 
-**Schedule:** Hourly
+**Schedule:** Hourly (`0 * * * *`)
 
 **Auth:** `X-Cron-Secret` header checked against `AUDIT_SWEEP_SECRET` env var
 
-**Location:** Supabase Dashboard → Edge Functions → `audit-anomaly-sweep` → Schedule
+**Setup per project:** the cron reads the function URL from the vault entry `supabase_url`
+and the header value from the vault entry `audit_sweep_secret`. That vault value must equal
+the function's `AUDIT_SWEEP_SECRET`. If either is missing, the job runs but the call fails.
 
 **What it does:** Scans the last 60 minutes of `audit_logs` for two anomaly patterns:
 - **IP multi-org:** same IP address, ≥ 5 distinct organizations in 60 minutes

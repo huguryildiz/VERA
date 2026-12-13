@@ -768,6 +768,18 @@ CREATE POLICY "no_delete_audit_logs" ON audit_logs
   FOR DELETE USING (false);
 
 -- =============================================================================
+-- AUDIT_CHAIN_KNOWN_BREAKS (no client access; read by the SECURITY DEFINER
+-- chain verifier, written only by migrations)
+-- =============================================================================
+
+ALTER TABLE audit_chain_known_breaks ENABLE ROW LEVEL SECURITY;
+-- No policies: anon and authenticated have no access at all.
+REVOKE ALL ON audit_chain_known_breaks FROM PUBLIC, anon, authenticated;
+-- service_role bypasses RLS and got ALL via the blanket grant in 002; strip
+-- write rights so no Edge Function can allow-list a new break.
+REVOKE INSERT, UPDATE, DELETE, TRUNCATE ON audit_chain_known_breaks FROM service_role;
+
+-- =============================================================================
 -- MAINTENANCE_MODE (super_admin write, public read)
 -- =============================================================================
 

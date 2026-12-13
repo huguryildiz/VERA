@@ -43,6 +43,7 @@ state of one subsystem rather than an incremental patch. Files live in
 007_identity
 008_platform
 009_audit
+010_audit_known_breaks
 ```
 
 ### Option A — Supabase MCP (recommended)
@@ -54,7 +55,7 @@ both `vera-prod` and `vera-demo` in lockstep.
 ### Option B — Supabase Studio SQL Editor
 
 1. In your Supabase project, open **SQL Editor**.
-2. For each file `001_extensions.sql` … `009_audit.sql` (skip `000_dev_teardown`
+2. For each file `001_extensions.sql` … `010_audit_known_breaks.sql` (skip `000_dev_teardown`
    on prod), open the file from this repository, paste the contents, and run.
 3. Verify there are no errors after each step.
 

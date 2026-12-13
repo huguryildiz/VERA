@@ -418,6 +418,9 @@ export default function AuthProvider({ children }) {
     }, 4000);
 
     const finishBootstrap = () => {
+      // A duplicate event that collapsed into an in-flight bootstrap is not the
+      // end of bootstrap; keep the safety net armed until the real one settles.
+      if (bootstrapInFlightRef.current) return;
       bootstrapped = true;
       clearTimeout(bootstrapTimeout);
     };

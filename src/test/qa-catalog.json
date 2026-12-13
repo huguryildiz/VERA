@@ -1871,6 +1871,17 @@
     "severity": "critical"
   },
   {
+    "id": "auth.provider.06",
+    "module": "Auth / Shared",
+    "area": "AuthProvider",
+    "story": "bootstrap safety timeout",
+    "scenario": "A duplicate auth event during a hung bootstrap does not cancel the 4 s safety timeout; loading is released",
+    "whyItMatters": "When the database is slow, admins must not be stuck on an endless blank screen.",
+    "risk": "Cancelled safety net leaves loading=true forever and the admin panel renders nothing.",
+    "coverageStrength": "Strong",
+    "severity": "high"
+  },
+  {
     "id": "auth.oauth.01",
     "module": "Auth / Shared",
     "area": "AuthProvider",

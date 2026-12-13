@@ -26,6 +26,9 @@
 --      rows; assertions 5-8 catch this.
 --   4. Tenant chain isolation removed — org B's first row would incorporate
 --      org A's last hash instead of GENESIS → assertion 9 fails.
+--   5. Known-break allow-list too loose — a documented break whose stored hash
+--      changes again must be reported; an undocumented break must never be
+--      hidden → assertions 10–13 fail.
 
 BEGIN;
 SET LOCAL search_path = tap, public, extensions;
@@ -43,9 +46,9 @@ SELECT EXISTS (
 
 GRANT SELECT ON _ctx TO authenticated, anon, service_role;
 
-SELECT plan(9);
+SELECT plan(13);
 
-SELECT skip('migration 009 not applied — audit_logs_compute_hash missing', 9)
+SELECT skip('migration 009 not applied — audit_logs_compute_hash missing', 13)
 FROM _ctx WHERE NOT m009;
 
 -- ─────────────────────────────────────────────────────────────────────────
@@ -206,6 +209,61 @@ SELECT is(
    FROM audit_logs r
    WHERE r.id = 'b4440000-0000-4000-8000-000000000001'::uuid),
   'org B first row chains from GENESIS (independent tenant chain, not org A hash)'
+) FROM _ctx WHERE m009;
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- 10–12. Known-break allow-list (audit_chain_known_breaks).
+--   Simulate a break by overwriting org B's row_hash as superuser (inside
+--   this rolled-back transaction). Verifier calls are string literals so
+--   they resolve at runtime only.
+-- ─────────────────────────────────────────────────────────────────────────
+UPDATE audit_logs SET row_hash = 'pgtap_broken_hash_1'
+WHERE id = 'b4440000-0000-4000-8000-000000000001'::uuid;
+
+-- 10. An undocumented break is reported.
+SELECT results_eq(
+  $v$SELECT jsonb_array_length(_audit_verify_chain_internal('22220000-0000-4000-8000-000000000002'::uuid))$v$,
+  $e$VALUES (1)$e$,
+  'undocumented chain break is reported by the verifier'
+) FROM _ctx WHERE m009;
+
+-- 11. Recording it as a known break (stored hash + the hash the verifier
+--     recomputes now) hides it. EXECUTE defers function resolution.
+DO $kb$ BEGIN
+  IF EXISTS (SELECT 1 FROM pg_proc WHERE proname = '_audit_verify_chain_internal') THEN
+    EXECUTE $q$
+      INSERT INTO audit_chain_known_breaks (audit_log_id, stored_hash, expected_hash, reason)
+      SELECT (e->>'id')::uuid, e->>'stored', e->>'expected', 'pgtap'
+      FROM jsonb_array_elements(_audit_verify_chain_internal('22220000-0000-4000-8000-000000000002'::uuid)) e
+    $q$;
+  END IF;
+END $kb$;
+
+SELECT results_eq(
+  $v$SELECT jsonb_array_length(_audit_verify_chain_internal('22220000-0000-4000-8000-000000000002'::uuid))$v$,
+  $e$VALUES (0)$e$,
+  'known break with matching stored hash is not reported'
+) FROM _ctx WHERE m009;
+
+-- 12. If the documented row's hash changes again, it is reported again.
+UPDATE audit_logs SET row_hash = 'pgtap_broken_hash_2'
+WHERE id = 'b4440000-0000-4000-8000-000000000001'::uuid;
+
+SELECT results_eq(
+  $v$SELECT jsonb_array_length(_audit_verify_chain_internal('22220000-0000-4000-8000-000000000002'::uuid))$v$,
+  $e$VALUES (1)$e$,
+  'known break whose stored hash changed again is reported'
+) FROM _ctx WHERE m009;
+
+-- 13. Restore the recorded stored hash but change a hashed field (action):
+--     the recomputed hash no longer matches the recorded one → reported.
+UPDATE audit_logs SET row_hash = 'pgtap_broken_hash_1', action = 'pgtap_event_b1_edited'
+WHERE id = 'b4440000-0000-4000-8000-000000000001'::uuid;
+
+SELECT results_eq(
+  $v$SELECT jsonb_array_length(_audit_verify_chain_internal('22220000-0000-4000-8000-000000000002'::uuid))$v$,
+  $e$VALUES (1)$e$,
+  'known break whose hashed fields changed is reported (expected_hash differs)'
 ) FROM _ctx WHERE m009;
 
 SELECT pgtap_test.become_reset();

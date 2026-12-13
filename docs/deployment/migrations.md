@@ -28,6 +28,7 @@ schema.
 | `007_identity.sql` | Admin invites, user sessions, invite flow. |
 | `008_platform.sql` | Platform settings, maintenance, metrics, backups. |
 | `009_audit.sql` | Audit system — backfills, RPCs, triggers, cron. |
+| `010_audit_known_breaks.sql` | One-time data: records investigated hash-chain breaks in `audit_chain_known_breaks`. Inserts nothing where those audit rows do not exist. |
 
 The full canonical map and rules live in `sql/README.md` (the SQL-side
 README is authoritative; this doc paraphrases for application developers).

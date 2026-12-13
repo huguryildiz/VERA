@@ -75,7 +75,8 @@ runs:
           sql/migrations/006b_rpcs_admin.sql \
           sql/migrations/007_identity.sql \
           sql/migrations/008_platform.sql \
-          sql/migrations/009_audit.sql
+          sql/migrations/009_audit.sql \
+          sql/migrations/010_audit_known_breaks.sql
         do
           echo "Applying $f …"
           psql "$DB" -v ON_ERROR_STOP=1 -f "$f"

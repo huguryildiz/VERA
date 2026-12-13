@@ -402,6 +402,24 @@ CREATE INDEX idx_audit_logs_user_id
   ON audit_logs (user_id, created_at DESC)
   WHERE user_id IS NOT NULL;
 
+-- -----------------------------------------------------------------------------
+-- AUDIT_CHAIN_KNOWN_BREAKS — documented, investigated chain breaks
+-- -----------------------------------------------------------------------------
+-- One row per audit_logs row whose stored row_hash no longer matches the
+-- recomputed hash for a known, investigated reason (e.g. its chain
+-- predecessor was deleted). _audit_verify_chain_internal skips a mismatch only
+-- when the id, the stored hash AND the recomputed (expected) hash all match
+-- what was recorded, so a later change to that row's fields, its hash or its
+-- predecessor is still reported. No FK to audit_logs: the entry is evidence
+-- in its own right and must survive independently. Written only by migrations.
+CREATE TABLE audit_chain_known_breaks (
+  audit_log_id  UUID PRIMARY KEY,                 -- audit_logs.id of the broken row
+  stored_hash   TEXT NOT NULL,                    -- row_hash as observed when recorded
+  expected_hash TEXT NOT NULL,                    -- verifier's recomputed hash when recorded
+  reason        TEXT NOT NULL,                    -- why the break is known and accepted
+  recorded_at   TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
 -- =============================================================================
 -- 15. PERIOD_CRITERIA (snapshot)
 -- =============================================================================
@@ -619,6 +637,8 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON memberships                TO service_ro
 GRANT SELECT, INSERT, UPDATE, DELETE ON org_applications           TO service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE ON email_verification_tokens  TO service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE ON audit_logs                 TO service_role;
+-- Read-only even for service_role: entries are added by migrations only.
+GRANT SELECT ON audit_chain_known_breaks                           TO service_role;
 
 -- Frameworks
 GRANT SELECT, INSERT, UPDATE, DELETE ON frameworks                       TO authenticated;
