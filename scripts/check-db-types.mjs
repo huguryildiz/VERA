@@ -24,6 +24,10 @@ import fs from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 
+// Pinned so a new CLI release cannot change the generated text and fail CI on
+// its own; bump together with a regenerated db.generated.ts.
+const SUPABASE_CLI = "supabase@3.6.0";
+
 const REPO_ROOT = process.cwd();
 const TYPES_PATH = path.join(REPO_ROOT, "src/types/db.generated.ts");
 const PROJECT_ID = process.env.SUPABASE_PROJECT_ID || "etxgvkvxvbyserhrugjw";
@@ -39,7 +43,7 @@ function ok(msg) {
 }
 
 if (!fs.existsSync(TYPES_PATH)) {
-  fail(`missing ${path.relative(REPO_ROOT, TYPES_PATH)} — run \`npx supabase gen types typescript --project-id ${PROJECT_ID}\` and commit the output`);
+  fail(`missing ${path.relative(REPO_ROOT, TYPES_PATH)} — run \`npm run gen:db-types\` and commit the output`);
 }
 
 const committed = fs.readFileSync(TYPES_PATH, "utf8");
@@ -61,7 +65,7 @@ if (!ACCESS_TOKEN) {
 console.log(`→ Generating fresh types from project ${PROJECT_ID}…`);
 const res = spawnSync(
   "npx",
-  ["--yes", "supabase@latest", "gen", "types", "typescript", "--project-id", PROJECT_ID, "--schema", "public"],
+  ["--yes", SUPABASE_CLI, "gen", "types", "typescript", "--project-id", PROJECT_ID, "--schema", "public"],
   { encoding: "utf8", env: { ...process.env, SUPABASE_ACCESS_TOKEN: ACCESS_TOKEN } },
 );
 
@@ -108,7 +112,7 @@ if (fresh !== stored) {
     console.error("  " + (freshLines[firstDrift] ?? "<EOF>"));
   }
   console.error("  Fix: regenerate the file and commit:");
-  console.error(`    npx supabase gen types typescript --project-id ${PROJECT_ID} --schema public > src/types/db.generated.ts`);
+  console.error("    npm run gen:db-types");
   process.exit(1);
 }
 

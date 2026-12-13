@@ -19,7 +19,7 @@
     "check:edge-schema": "node scripts/check-edge-schema-exist.mjs",
     "check:guideline-coverage": "node scripts/check-guideline-coverage.mjs",
     "check:no-skip": "node scripts/check-no-skip.js",
-    "gen:db-types": "npx --yes supabase@latest gen types typescript --project-id ${SUPABASE_PROJECT_ID:-etxgvkvxvbyserhrugjw} --schema public > src/types/db.generated.ts",
+    "gen:db-types": "npx --yes supabase@3.6.0 gen types typescript --project-id ${SUPABASE_PROJECT_ID:-etxgvkvxvbyserhrugjw} --schema public > src/types/db.generated.ts",
     "build": "vite build",
     "preview": "vite preview",
     "test": "vitest",
