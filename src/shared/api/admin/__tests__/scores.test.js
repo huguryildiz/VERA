@@ -383,3 +383,17 @@ describe("admin/scores — getPeriodSummary RPC mapping", () => {
     expect(result.avgTotalPct).toBeUndefined();
   });
 });
+
+qaTest("admin.delta.query", async () => {
+  const query = {
+    select: vi.fn().mockReturnThis(),
+    eq: vi.fn().mockReturnThis(),
+    in: vi.fn().mockReturnThis(),
+    limit: vi.fn().mockResolvedValue({ data: [makeSheetRow({ items: [makeItem("c1", 42)] })] }),
+  };
+  mockFrom.mockReturnValueOnce(query);
+  const [row] = await getScores("p1", ["a"]);
+  expect(query.eq).toHaveBeenCalledWith("period_id", "p1");
+  expect(query.in).toHaveBeenCalledWith("id", ["a"]);
+  expect(row.total).toBe(42);
+});

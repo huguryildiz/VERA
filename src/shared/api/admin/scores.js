@@ -35,11 +35,11 @@ function pivotItems(items) {
 }
 
 /**
- * Returns all score rows for a period with project and juror info.
+ * Returns all or selected score sheets for a period with project and juror info.
  * Scores are dynamic — keyed by period_criteria.key (not hardcoded columns).
  */
-export async function getScores(periodId) {
-  const { data, error } = await supabase
+export async function getScores(periodId, sheetIds = null) {
+  let query = supabase
     .from("score_sheets")
     .select(`
       id, juror_id, project_id, period_id, comment, status, created_at, updated_at,
@@ -47,8 +47,9 @@ export async function getScores(periodId) {
       project:projects(id, title, members, project_no),
       juror:jurors(id, juror_name, affiliation)
     `)
-    .eq("period_id", periodId)
-    .limit(SCORE_QUERY_CAP);
+    .eq("period_id", periodId);
+  if (sheetIds) query = query.in("id", sheetIds);
+  const { data, error } = await query.limit(SCORE_QUERY_CAP);
   if (error) throw error;
   warnIfCapped("getScores", data);
   return (data || []).map((row) => {

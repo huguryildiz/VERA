@@ -116,3 +116,39 @@ describe("useAdminRealtime", () => {
     expect(mockSupabaseChannel).toHaveBeenCalledWith("admin-panel-live");
   });
 });
+
+qaTest("admin.delta.events", async () => {
+  vi.useFakeTimers();
+  const callbacks = {};
+  let status;
+  mockChannel.on.mockImplementation((_, { table }, cb) => {
+    callbacks[table] = cb;
+    return mockChannel;
+  });
+  mockChannel.subscribe.mockImplementation((cb) => { status = cb; return mockChannel; });
+  const onRefreshRef = { current: vi.fn() };
+  const { unmount, rerender } = renderHook((enabled) =>
+    useAdminRealtime({ organizationId: "o", onRefreshRef, enabled }), { initialProps: true });
+  try {
+    status("SUBSCRIBED");
+    callbacks.score_sheets({ new: { id: "a" } });
+    callbacks.score_sheet_items({ new: { score_sheet_id: "a" } });
+    await vi.advanceTimersByTimeAsync(600);
+    expect(onRefreshRef.current).toHaveBeenCalledWith(["score_sheets", "score_sheet_items"], ["a"]);
+    callbacks.score_sheet_items({ eventType: "DELETE", old: { id: "item" } });
+    await vi.advanceTimersByTimeAsync(600);
+    expect(onRefreshRef.current).toHaveBeenLastCalledWith(["score_sheet_items"]);
+    status("SUBSCRIBED");
+    await vi.advanceTimersByTimeAsync(600);
+    expect(onRefreshRef.current).toHaveBeenLastCalledWith(["score_sheets", "juror_period_auth"]);
+    onRefreshRef.current.mockClear();
+    rerender(false);
+    rerender(true);
+    status("SUBSCRIBED");
+    await vi.advanceTimersByTimeAsync(600);
+    expect(onRefreshRef.current).toHaveBeenCalledWith(["score_sheets", "juror_period_auth"]);
+  } finally {
+    unmount();
+    vi.useRealTimers();
+  }
+});

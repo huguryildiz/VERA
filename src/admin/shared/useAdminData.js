@@ -176,6 +176,9 @@ export function useAdminData({
   // Passed to useAdminRealtime so the subscription stays stable.
   const bgRefresh = useRef(null);
   const fetchSeqRef = useRef(0);
+  // A delta is safe only after a successful period read. A failed batch
+  // invalidates the baseline so the next event recovers missing rows.
+  const baseline = useRef(null);
 
   // ── sortedPeriods ─────────────────────────────────────────
   // Derived from periodList (owned here). Returned to AdminPanel so
@@ -189,6 +192,7 @@ export function useAdminData({
   // Stable via useCallback; all mutable reads go through refs so the
   // dependency array only includes the stable prop callbacks.
   const fetchData = useCallback(async (forcePeriodId) => {
+    baseline.current = null;
     const seq = ++fetchSeqRef.current;
     const isLatest = () => seq === fetchSeqRef.current;
     if (forcePeriodId) selectedPeriodRef.current = forcePeriodId;
@@ -208,7 +212,8 @@ export function useAdminData({
       const orgId = organizationIdRef.current;
       const knownTarget = selectedPeriodRef.current;
 
-      const finalizeKpis = (scores, summary, jurors, jSummary, pSummary) => {
+      const finalizeKpis = (periodId, scores, summary, jurors, jSummary, pSummary) => {
+        baseline.current = { orgId, periodId };
         setRawScores(scores);
         setSummaryData(summary);
         setAllJurors(jurors);
@@ -252,7 +257,7 @@ export function useAdminData({
           return;
         }
         onSelectedPeriodChange(knownTarget);
-        finalizeKpis(scores, summary, jurors, jSummary, pSummary);
+        finalizeKpis(knownTarget, scores, summary, jurors, jSummary, pSummary);
         return;
       }
 
@@ -285,7 +290,7 @@ export function useAdminData({
       ]);
       if (!isLatest()) return;
 
-      finalizeKpis(scores, summary, jurors, jSummary, pSummary);
+      finalizeKpis(targetId, scores, summary, jurors, jSummary, pSummary);
     } catch (e) {
       if (!isLatest()) return;
       if (e.unauthorized) {
@@ -378,15 +383,15 @@ export function useAdminData({
   //
   // Accepts a list of tables that fired events so we can refetch only
   // the affected slices instead of always firing all three RPCs.
-  bgRefresh.current = async (changedTables = []) => {
+  bgRefresh.current = async (changedTables = [], sheetIds = null) => {
     if (!organizationIdRef.current) return;
     const seq = fetchSeqRef.current;
-    const isLatest = () => seq === fetchSeqRef.current;
+    const orgId = organizationIdRef.current;
+    const isLatest = () => seq === fetchSeqRef.current && orgId === organizationIdRef.current;
     const all = !changedTables || changedTables.length === 0;
     const touched = new Set(changedTables);
     const needPeriods  = all || touched.has("periods");
-    const needScores   = all || touched.has("score_sheets") || touched.has("score_sheet_items");
-    const needSummary  = all || touched.has("score_sheets") || touched.has("score_sheet_items") || touched.has("projects");
+    const needScores   = all || touched.has("score_sheets") || touched.has("score_sheet_items") || touched.has("projects");
     const needJurors   = all || touched.has("juror_period_auth") || touched.has("jurors");
     try {
       // Always need an up-to-date period list for targetId resolution when
@@ -395,7 +400,7 @@ export function useAdminData({
       // skip the explicit list fetch in the score branch since we fall into
       // the needPeriods path below.
       let periods = null;
-      if (needPeriods || needScores || needSummary || needJurors) {
+      if (needPeriods || needScores || needJurors) {
         periods = await listPeriods(organizationIdRef.current);
         if (!isLatest()) return;
         setPeriodList(periods);
@@ -412,24 +417,41 @@ export function useAdminData({
       }
       selectedPeriodRef.current = periodId;
 
+      const delta = needScores && sheetIds?.length && !touched.has("projects")
+        && baseline.current?.orgId === orgId && baseline.current.periodId === periodId;
       const tasks = [];
-      tasks.push(needScores  ? getScores(periodId)              : Promise.resolve(null));
-      tasks.push(needSummary ? getProjectSummary(periodId)      : Promise.resolve(null));
+      tasks.push(needScores ? (delta ? getScores(periodId, sheetIds) : getScores(periodId)) : Promise.resolve(null));
+      tasks.push(needScores  ? getProjectSummary(periodId)      : Promise.resolve(null));
       tasks.push(needJurors  ? listJurorsSummary(periodId).catch(() => []) : Promise.resolve(null));
       // Server-side aggregations refresh whenever scores or summary change —
       // they share the same source tables (score_sheets/score_sheet_items).
-      tasks.push(needScores || needSummary ? getJurorSummary(periodId).catch(() => []) : Promise.resolve(null));
-      tasks.push(needScores || needSummary ? getPeriodSummary(periodId).catch(() => null) : Promise.resolve(null));
+      tasks.push(needScores ? getJurorSummary(periodId).catch(() => []) : Promise.resolve(null));
+      tasks.push(needScores ? getPeriodSummary(periodId).catch(() => null) : Promise.resolve(null));
       const [scores, summary, jurors, jSummary, pSummary] = await Promise.all(tasks);
       if (!isLatest()) return;
 
-      if (scores   !== null) setRawScores(scores);
+      if (periodId !== selectedPeriodRef.current) return;
+      if (scores !== null) {
+        baseline.current = { orgId, periodId };
+        if (delta) {
+          setRawScores((previous) => {
+            const rows = new Map(previous.map((row) => [row.id, row]));
+            const returned = new Set(scores.map((row) => row.id));
+            for (const id of sheetIds) if (!returned.has(id)) rows.delete(id);
+            for (const row of scores) rows.set(row.id, row);
+            return [...rows.values()];
+          });
+        } else {
+          setRawScores(scores);
+        }
+      }
       if (summary  !== null) setSummaryData(summary);
       if (jurors   !== null) setAllJurors(jurors);
       if (jSummary !== null) setJurorSummary(jSummary);
       if (pSummary !== null) setPeriodSummary(pSummary);
       setLastRefresh(new Date());
     } catch {
+      if (isLatest() && needScores) baseline.current = null;
       // Silent — don't flash error on background sync
     }
   };

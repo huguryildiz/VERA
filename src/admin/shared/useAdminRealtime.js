@@ -38,59 +38,84 @@ import { supabase } from "@/shared/lib/supabaseClient";
  *   (tables: string[]) so the consumer can refresh only affected slices.
  */
 export function useAdminRealtime({ organizationId, onRefreshRef, enabled = true }) {
-  const bgTimerRef = useRef(null);
-  const pendingTablesRef = useRef(new Set());
-
+  const missedEvents = useRef(false);
   useEffect(() => {
-    // Disabled during E2E: parallel specs share one Supabase instance and
-    // cross-spec realtime events cause spurious loadProjects calls that
-    // race with the explicit refresh inside handleAddProject.
-    if (import.meta.env.VITE_E2E) return;
-    if (!enabled) return;
-    if (!organizationId) return;
+    if (!enabled) missedEvents.current = true;
+    if (import.meta.env.VITE_E2E || !enabled || !organizationId) return;
 
-    const scheduleBgRefresh = (table) => () => {
-      pendingTablesRef.current.add(table);
-      if (bgTimerRef.current) return;
-      bgTimerRef.current = setTimeout(() => {
-        bgTimerRef.current = null;
-        const tables = Array.from(pendingTablesRef.current);
-        pendingTablesRef.current.clear();
-        onRefreshRef.current?.(tables);
+    const tables = new Set();
+    const sheets = new Set();
+    let timer;
+    let disposed = false;
+    let busy = false;
+    let full = false;
+    let subscribed = false;
+
+    // Keep at most one read in flight. Events received during a read
+    // form the next batch instead of racing an older response.
+    function schedule() {
+      if (disposed || busy || timer || document.hidden || !tables.size) return;
+      timer = setTimeout(async () => {
+        timer = null;
+        if (disposed || document.hidden) return;
+        busy = true;
+        const changed = [...tables];
+        const ids = !full && sheets.size ? [...sheets] : null;
+        tables.clear();
+        sheets.clear();
+        full = false;
+        try {
+          if (ids) await onRefreshRef.current?.(changed, ids);
+          else await onRefreshRef.current?.(changed);
+        } finally {
+          busy = false;
+          schedule();
+        }
       }, 600);
+    }
+
+    const collect = (table) => (event) => {
+      if (disposed) return;
+      tables.add(table);
+      if (table === "score_sheets" || table === "score_sheet_items") {
+        const id = table === "score_sheets" ? event?.new?.id : event?.new?.score_sheet_id;
+        // DELETE can expose just an item primary key. Large filters risk
+        // exceeding the URL limit. Reconcile the period in both cases.
+        if (!id || event.eventType === "DELETE") full = true;
+        if (!full) {
+          sheets.add(id);
+          if (sheets.size > 40) full = true;
+        }
+      }
+      schedule();
     };
 
-    const channel = supabase
-      .channel("admin-panel-live")
-      .on(
-        "postgres_changes",
-        { event: "*", schema: "public", table: "score_sheets" },
-        scheduleBgRefresh("score_sheets"),
-      )
-      .on(
-        "postgres_changes",
-        { event: "*", schema: "public", table: "score_sheet_items" },
-        scheduleBgRefresh("score_sheet_items"),
-      )
-      .on(
-        "postgres_changes",
-        { event: "*", schema: "public", table: "juror_period_auth" },
-        scheduleBgRefresh("juror_period_auth"),
-      )
-      .on(
-        "postgres_changes",
-        { event: "*", schema: "public", table: "projects" },
-        scheduleBgRefresh("projects"),
-      )
-      .subscribe();
+    function reconcile() {
+      if (disposed) return;
+      full = true;
+      tables.add("score_sheets");
+      tables.add("juror_period_auth");
+      schedule();
+    }
+
+    const removeChannel = supabase.removeChannel;
+    const channel = supabase.channel("admin-panel-live");
+    for (const table of ["score_sheets", "score_sheet_items", "juror_period_auth", "projects"]) {
+      channel.on("postgres_changes", { event: "*", schema: "public", table }, collect(table));
+    }
+    channel.subscribe((status) => {
+      if (disposed || status !== "SUBSCRIBED") return;
+      if (subscribed || missedEvents.current) reconcile();
+      missedEvents.current = false;
+      subscribed = true;
+    });
+    document.addEventListener("visibilitychange", schedule);
 
     return () => {
-      if (bgTimerRef.current) {
-        clearTimeout(bgTimerRef.current);
-        bgTimerRef.current = null;
-      }
-      pendingTablesRef.current.clear();
-      supabase.removeChannel(channel);
+      disposed = true;
+      clearTimeout(timer);
+      document.removeEventListener("visibilitychange", schedule);
+      removeChannel(channel);
     };
   }, [enabled, organizationId, onRefreshRef]);
 }

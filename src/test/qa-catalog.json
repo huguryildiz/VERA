@@ -1,5 +1,71 @@
 [
   {
+    "id": "jury.poll.visible",
+    "module": "jury/shared/useJuryEditState",
+    "area": "Live updates",
+    "story": "Resume with the latest lock after hiding a tab",
+    "scenario": "Resume with the latest lock after hiding a tab",
+    "whyItMatters": "A stale response must never reopen editing",
+    "risk": "high",
+    "coverageStrength": "branch",
+    "severity": "major"
+  },
+  {
+    "id": "gate.poll.visible",
+    "module": "components/MaintenanceGate",
+    "area": "Live updates",
+    "story": "Refresh maintenance on resume without a public socket",
+    "scenario": "Refresh maintenance on resume without a public socket",
+    "whyItMatters": "A returning juror must see active maintenance",
+    "risk": "high",
+    "coverageStrength": "branch",
+    "severity": "major"
+  },
+  {
+    "id": "admin.delta.events",
+    "module": "admin/shared/useAdminRealtime",
+    "area": "Live updates",
+    "story": "Combine sheet and item changes and reconcile after reconnect",
+    "scenario": "Combine sheet and item changes and reconcile after reconnect",
+    "whyItMatters": "A missed change can corrupt live rankings",
+    "risk": "high",
+    "coverageStrength": "branch",
+    "severity": "major"
+  },
+  {
+    "id": "admin.delta.merge",
+    "module": "admin/shared/useAdminData",
+    "area": "Live updates",
+    "story": "Merge changed sheets only into the loaded period",
+    "scenario": "Merge changed sheets only into the loaded period",
+    "whyItMatters": "Other jurors must retain their scores",
+    "risk": "high",
+    "coverageStrength": "branch",
+    "severity": "major"
+  },
+  {
+    "id": "admin.delta.query",
+    "module": "shared/api/admin/scores",
+    "area": "Live updates",
+    "story": "Constrain the delta query by period and sheet IDs",
+    "scenario": "Constrain the delta query by period and sheet IDs",
+    "whyItMatters": "A delta must never mix periods",
+    "risk": "high",
+    "coverageStrength": "branch",
+    "severity": "major"
+  },
+  {
+    "id": "admin.delta.recover",
+    "module": "admin/shared/useAdminData",
+    "area": "Live updates",
+    "story": "Recover from a dropped delta with a full refresh",
+    "scenario": "Recover from a dropped delta with a full refresh",
+    "whyItMatters": "A failed read must not leave a score permanently stale",
+    "risk": "high",
+    "coverageStrength": "branch",
+    "severity": "major"
+  },
+  {
     "id": "lib.env.01",
     "module": "Shared / Lib",
     "area": "environment",

@@ -1,5 +1,5 @@
 import { beforeEach, describe, vi, expect } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import { qaTest } from "@/test/qaTest";
 import { ThemeProvider } from "@/shared/theme/ThemeProvider";
 import { MemoryRouter } from "react-router-dom";
@@ -10,7 +10,7 @@ const { authState } = vi.hoisted(() => ({
 
 vi.mock("@/shared/lib/supabaseClient", () => ({
   supabase: {
-    channel: () => ({ on: () => ({ subscribe: () => ({}) }) }),
+    channel: vi.fn(() => ({ on: () => ({ subscribe: () => ({}) }) })),
     removeChannel: vi.fn(),
   },
 }));
@@ -23,9 +23,8 @@ vi.mock("@/auth", () => ({
 vi.mock("@/auth/shared/useAuth", () => ({
   useAuth: () => authState.current,
 }));
-vi.mock("@/assets/vera_logo_dark.png", () => ({ default: "vera_logo_dark.png" }));
-vi.mock("@/assets/vera_logo_white.png", () => ({ default: "vera_logo_white.png" }));
 
+import { supabase } from "@/shared/lib/supabaseClient";
 import MaintenanceGate from "../MaintenanceGate";
 import { getMaintenanceStatus } from "@/shared/api/admin/maintenance";
 
@@ -99,4 +98,32 @@ describe("MaintenanceGate", () => {
     expect(await screen.findByText("login form")).toBeInTheDocument();
     expect(screen.queryByText("Maintenance in Progress")).not.toBeInTheDocument();
   });
+});
+
+qaTest("gate.poll.visible", async () => {
+  vi.useFakeTimers();
+  const hidden = vi.spyOn(document, "hidden", "get").mockReturnValue(false);
+  authState.current = { user: null, isSuper: false };
+  supabase.channel.mockClear();
+  getMaintenanceStatus.mockReset().mockResolvedValueOnce(null).mockResolvedValue({ is_active: true, mode: "immediate" });
+  const { unmount } = render(
+    <MemoryRouter initialEntries={["/eval"]}>
+      <ThemeProvider><MaintenanceGate>evaluation</MaintenanceGate></ThemeProvider>
+    </MemoryRouter>
+  );
+  try {
+    expect(supabase.channel).not.toHaveBeenCalled();
+    hidden.mockReturnValue(true);
+    document.dispatchEvent(new Event("visibilitychange"));
+    await vi.advanceTimersByTimeAsync(90000);
+    expect(getMaintenanceStatus).toHaveBeenCalledTimes(1);
+    hidden.mockReturnValue(false);
+    await act(async () => document.dispatchEvent(new Event("visibilitychange")));
+    expect(screen.getByText("Maintenance in Progress")).toBeInTheDocument();
+    expect(screen.queryByText("evaluation")).not.toBeInTheDocument();
+  } finally {
+    unmount();
+    hidden.mockRestore();
+    vi.useRealTimers();
+  }
 });

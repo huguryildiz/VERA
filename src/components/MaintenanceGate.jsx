@@ -5,13 +5,8 @@
 // renders the normal app. Mounts inside RootLayout so every route
 // (landing, auth, /eval, /jury, /admin, /demo/*) is covered.
 //
-// Status refresh strategy:
-//   1. Fetch once on mount
-//   2. Supabase Realtime subscription on `maintenance_mode` table
-//   3. 30s polling fallback (in case Realtime drops)
-//   4. Re-subscribe when pathname crosses the /demo ↔ prod boundary
-//      (the `supabase` client Proxy switches environments)
-//
+// Visible pages poll and recheck on resume. Only admin routes also
+// listen for realtime changes, sharing the admin Supabase connection.
 // Super admins bypass the gate entirely but see a warning banner.
 // ============================================================
 
@@ -40,6 +35,7 @@ function envKeyFromPath(pathname) {
 export default function MaintenanceGate({ children }) {
   const { user, isSuper, activeOrganization } = useAuth();
   const { pathname } = useLocation();
+  const isAdminPath = /^\/(demo\/)?admin(\/|$)/.test(pathname);
   const envKey = envKeyFromPath(pathname);
 
   // null = first fetch hasn't completed yet (render children, don't flash gate)
@@ -47,51 +43,51 @@ export default function MaintenanceGate({ children }) {
   const fetchSeq = useRef(0);
 
   useEffect(() => {
-    let cancelled = false;
-    const mySeq = ++fetchSeq.current;
-
     async function fetchStatus() {
+      if (document.hidden) return;
+      const seq = ++fetchSeq.current;
       try {
         const data = await getMaintenanceStatus();
-        if (cancelled || mySeq !== fetchSeq.current) return;
-        setStatus(data || null);
+        if (seq === fetchSeq.current) setStatus(data || null);
       } catch {
-        // Non-fatal: keep last known status. Polling will retry.
+        // Keep the last known state until the next poll.
       }
     }
 
-    // 1. Initial fetch
-    fetchStatus();
-
-    // 2. Realtime subscription — debounced refetch on any change
-    let debounceTimer = null;
-    const scheduleRefetch = () => {
-      if (debounceTimer) return;
-      debounceTimer = setTimeout(() => {
-        debounceTimer = null;
-        fetchStatus();
-      }, 400);
+    let pollTimer;
+    let debounceTimer;
+    const restart = () => {
+      ++fetchSeq.current;
+      clearInterval(pollTimer);
+      clearTimeout(debounceTimer);
+      debounceTimer = null;
+      if (document.hidden) return;
+      fetchStatus();
+      pollTimer = setInterval(fetchStatus, POLL_INTERVAL_MS);
     };
+    restart();
+    document.addEventListener("visibilitychange", restart);
 
-    const channel = supabase
-      .channel(`maintenance-gate-${envKey}-${Date.now()}`)
-      .on(
-        "postgres_changes",
-        { event: "*", schema: "public", table: "maintenance_mode" },
-        scheduleRefetch
-      )
-      .subscribe();
-
-    // 3. 30s polling fallback
-    const pollTimer = setInterval(fetchStatus, POLL_INTERVAL_MS);
+    const removeChannel = isAdminPath && supabase.removeChannel;
+    const channel = isAdminPath && !import.meta.env.VITE_E2E
+      ? supabase.channel("maintenance-gate")
+        .on("postgres_changes", { event: "*", schema: "public", table: "maintenance_mode" }, () => {
+          if (document.hidden || debounceTimer) return;
+          debounceTimer = setTimeout(() => {
+            debounceTimer = null;
+            fetchStatus();
+          }, 600);
+        }).subscribe()
+      : null;
 
     return () => {
-      cancelled = true;
-      if (debounceTimer) clearTimeout(debounceTimer);
+      ++fetchSeq.current;
+      document.removeEventListener("visibilitychange", restart);
+      clearTimeout(debounceTimer);
       clearInterval(pollTimer);
-      supabase.removeChannel(channel);
+      if (channel) removeChannel(channel);
     };
-  }, [envKey]);
+  }, [envKey, isAdminPath]);
 
   // Derived state:
   //   - isActiveNow: maintenance is currently blocking users
@@ -150,7 +146,6 @@ export default function MaintenanceGate({ children }) {
   // layout can render its own in-column banner (doesn't cover sidebar/logo).
   // For non-admin routes (landing, eval, jury) we show the super-admin banner
   // here since there's no sidebar to worry about.
-  const isAdminPath = pathname.startsWith("/admin") || pathname.startsWith("/demo/admin");
 
   return (
     <MaintenanceContext.Provider value={{ isActiveNow, isUpcoming, status }}>

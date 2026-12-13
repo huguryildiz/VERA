@@ -24,7 +24,7 @@ import { useToast } from "@/shared/hooks/useToast";
 import { useBackups } from "@/admin/shared/useBackups";
 import { formatDateTime as formatDate, formatDate as fmtDateOnly } from "@/shared/lib/dateUtils";
 
-const STORAGE_QUOTA_BYTES = 500 * 1024 * 1024; // 500 MB
+const BACKUP_BUDGET_BYTES = 500 * 1024 * 1024; // Local planning target per tenant
 
 const FREQ_OPTIONS = [
   { label: "Daily",         value: "daily"   },
@@ -216,7 +216,7 @@ export default function ManageBackupsDrawer({ open, onClose, organizationId }) {
     }
   };
 
-  const meterPct = Math.min(100, (totalBytes / STORAGE_QUOTA_BYTES) * 100);
+  const meterPct = Math.min(100, (totalBytes / BACKUP_BUDGET_BYTES) * 100);
   const currentCron = schedule?.cron_expr || "0 2 * * *";
 
   return (
@@ -347,15 +347,20 @@ export default function ManageBackupsDrawer({ open, onClose, organizationId }) {
             </div>
             <div className="fs-meter-wrap">
               <div className="fs-meter-row">
-                <span>Storage quota</span>
+                <span>Organization backup budget</span>
                 <span>
-                  <strong>{formatBytes(totalBytes)}</strong> / 500 MB
+                  <strong>{formatBytes(totalBytes)}</strong> / {formatBytes(BACKUP_BUDGET_BYTES)}
                 </span>
               </div>
               <div className="fs-meter-track">
                 <div className="fs-meter-fill" style={{ width: `${meterPct}%` }} />
               </div>
             </div>
+            {totalBytes >= BACKUP_BUDGET_BYTES * 0.7 && (
+              <FbAlert variant="warning">
+                Review expired backups before creating more. Check shared storage usage in Supabase.
+              </FbAlert>
+            )}
           </div>
 
           {/* Backup list */}

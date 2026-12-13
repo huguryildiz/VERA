@@ -8,7 +8,7 @@
 //   editAllowed   — true when the DB allows the juror to re-edit
 //   editLockActive — true when the period is locked (blocks all writes)
 //
-// The polling effect runs every 10s during "eval" and every 15s during
+// The polling effect runs every 30s during visible "eval" and every 60s during
 // "done". It calls getJurorEditState with the current session token.
 // If the session has expired the call fails silently (the next write attempt
 // will surface the error via writeGroup's error path).
@@ -30,20 +30,31 @@ export function useJuryEditState({ step, jurorId, periodId, jurorSessionToken })
 
   useEffect(() => {
     if ((step !== "done" && step !== "eval") || !jurorId || !periodId) return;
-    let alive = true;
+    let request = 0;
     const refreshEditState = async () => {
+      if (document.hidden) return;
+      const current = ++request;
       try {
         const editState = await getJurorEditState(periodId, jurorId, jurorSessionToken);
-        if (!alive) return;
+        if (current !== request) return;
         if (step === "done") setEditAllowed(!!editState?.edit_allowed);
         setEditLockActive(!!editState?.lock_active);
       } catch {}
     };
 
-    refreshEditState();
-    const timer = setInterval(refreshEditState, step === "eval" ? 10000 : 15000);
+    let timer;
+    const restart = () => {
+      ++request;
+      clearInterval(timer);
+      if (document.hidden) return;
+      refreshEditState();
+      timer = setInterval(refreshEditState, step === "eval" ? 30_000 : 60_000);
+    };
+    document.addEventListener("visibilitychange", restart);
+    restart();
     return () => {
-      alive = false;
+      ++request;
+      document.removeEventListener("visibilitychange", restart);
       clearInterval(timer);
     };
   }, [step, jurorId, periodId, jurorSessionToken]);

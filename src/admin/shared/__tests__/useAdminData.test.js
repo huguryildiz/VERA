@@ -365,4 +365,33 @@ describe("useAdminData", () => {
     expect(result.current.rawScores).toEqual([{ projectId: "proj1", scores: [90] }]);
     expect(opts.onSelectedPeriodChange).toHaveBeenLastCalledWith("p2");
   });
+
+  qaTest("admin.delta.merge", async () => {
+    const opts = makeOpts({ selectedPeriodId: "p1" });
+    mockListPeriods.mockResolvedValue(makePeriods());
+    mockGetScores.mockResolvedValueOnce([{ id: "a", total: 1 }, { id: "b", total: 2 }])
+      .mockResolvedValueOnce([{ id: "a", total: 9 }, { id: "c", total: 5 }]);
+    const { result } = renderHook(() => useAdminData(opts), { wrapper: makeWrapper() });
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    await act(async () => result.current.bgRefresh.current(["score_sheets"], ["a", "c"]));
+    expect(mockGetScores).toHaveBeenLastCalledWith("p1", ["a", "c"]);
+    expect(result.current.rawScores).toEqual(expect.arrayContaining([
+      { id: "a", total: 9 }, { id: "b", total: 2 }, { id: "c", total: 5 },
+    ]));
+    expect(result.current.rawScores).toHaveLength(3);
+  });
+
+  qaTest("admin.delta.recover", async () => {
+    const opts = makeOpts({ selectedPeriodId: "p1" });
+    mockListPeriods.mockResolvedValue(makePeriods());
+    mockGetScores.mockResolvedValueOnce([{ id: "a", total: 1 }])
+      .mockRejectedValueOnce(new Error("offline"))
+      .mockResolvedValueOnce([{ id: "a", total: 8 }, { id: "b", total: 9 }]);
+    const { result } = renderHook(() => useAdminData(opts), { wrapper: makeWrapper() });
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    await act(async () => result.current.bgRefresh.current(["score_sheets"], ["a"]));
+    await act(async () => result.current.bgRefresh.current(["score_sheets"], ["b"]));
+    expect(mockGetScores).toHaveBeenLastCalledWith("p1");
+    expect(result.current.rawScores).toEqual([{ id: "a", total: 8 }, { id: "b", total: 9 }]);
+  });
 });
