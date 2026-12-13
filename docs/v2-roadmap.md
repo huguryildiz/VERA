@@ -261,7 +261,7 @@ Current sentinel covers SELECT-only for 27/27 tables. Before Phase 2 lands:
 
 ### 2.5 Policy update
 
-Add to `.claude/rules/db-migrations.md`:
+Add to the Database section of `CLAUDE.md`:
 
 > **Before opening a new RPC:** check all five criteria in §2.1. If none applies, use a view or direct CRUD. The PR description must name which criterion justifies the RPC.
 
@@ -330,7 +330,7 @@ Rule: no component file over 300 lines, no hook file over 400 lines.
 
 ### 3.4 Test count reduction
 
-230 unit tests contain smoke/render tests that proved nothing (per `docs/qa/vera-test-audit-report.md`). The risk-driven test rules in `.claude/rules/test-writing.md` have been written; Phase 3 enforces them retroactively:
+230 unit tests contain smoke/render tests that proved nothing (per `docs/qa/vera-test-audit-report.md`). The risk-driven test rules in `CLAUDE.md` (Testing) have been written; Phase 3 enforces them retroactively:
 
 - "Page renders" with no behavior assertion → deleted
 - E2E "drawer opens + Save click" with no DB assertion → extended or deleted

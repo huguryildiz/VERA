@@ -61,7 +61,7 @@ variables are absent (no CI failure).
 
 The realtime layer disables itself when `import.meta.env.VITE_E2E === true`,
 so parallel specs do not cross-trigger each other through the WebSocket
-stream — see [`.claude/rules/realtime.md`](../../.claude/rules/realtime.md).
+stream — see the Realtime section of [`CLAUDE.md`](../../CLAUDE.md).
 
 ---
 

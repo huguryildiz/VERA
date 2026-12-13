@@ -332,5 +332,5 @@ environment.
   functions, including all admin-triggered email senders.
 
 When changing `verify_jwt`, update both the `config.toml` and the in-function
-auth checks. See `.claude/rules/edge-functions.md` for the diagnostic playbook
+auth checks. See [edge-functions-kong-jwt.md](edge-functions-kong-jwt.md) for the diagnostic playbook
 (`execution_time_ms ≈ 0` → Kong rejection; `> 50ms` → in-function error).

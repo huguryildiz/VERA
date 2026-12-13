@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Drift sentinel #5 — guideline coverage matrix.
 //
-// Reports which test items prescribed by `.claude/rules/test-writing.md` are
+// Reports which test items prescribed by the Testing rules in CLAUDE.md are
 // actually present in the repo. Output: a markdown table of layer × item ×
 // status (covered / partial / missing), plus a coverage percentage.
 //
@@ -17,7 +17,7 @@
 //     fail by setting `HARD_FAIL = true`.
 //
 // Audit reference: docs/qa/vera-test-audit-report.md (P0/P1 list)
-// Companion rule: .claude/rules/test-writing.md
+// Companion rule: CLAUDE.md (Testing section)
 
 import { execSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
@@ -659,7 +659,7 @@ for (const r of results) {
 // markdown output
 console.log("# VERA Guideline Coverage Matrix\n");
 console.log(
-  "Sentinel for `.claude/rules/test-writing.md`. Run via `npm run check:guideline-coverage`.\n"
+  "Sentinel for the Testing rules in `CLAUDE.md`. Run via `npm run check:guideline-coverage`.\n"
 );
 
 for (const [layer, items] of byLayer) {
@@ -690,7 +690,7 @@ if (score < MIN_THRESHOLD) {
     `\n⚠  Guideline coverage ${score.toFixed(1)}% is below threshold ${MIN_THRESHOLD}%.`
   );
   console.error(
-    "   See .claude/rules/test-writing.md and docs/qa/vera-test-audit-report.md for the gap list.\n"
+    "   See CLAUDE.md (Testing) and docs/qa/vera-test-audit-report.md for the gap list.\n"
   );
   if (HARD_FAIL) process.exit(1);
 }

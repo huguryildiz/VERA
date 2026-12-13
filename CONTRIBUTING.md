@@ -49,19 +49,9 @@ Full reference: [`docs/deployment/environment-variables.md`](docs/deployment/env
 
 ### Project Conventions
 
-The working rules live in [`CLAUDE.md`](CLAUDE.md) and [`.claude/rules/`](.claude/rules/).
-Read the relevant rule file before touching an area:
-
-| Area | Rule file |
-| --- | --- |
-| Git and commit flow | [`.claude/rules/git.md`](.claude/rules/git.md) |
-| General workflow | [`.claude/rules/workflow.md`](.claude/rules/workflow.md) |
-| Database migrations | [`.claude/rules/db-migrations.md`](.claude/rules/db-migrations.md) |
-| Edge Functions | [`.claude/rules/edge-functions.md`](.claude/rules/edge-functions.md) |
-| Realtime subscriptions | [`.claude/rules/realtime.md`](.claude/rules/realtime.md) |
-| UI/UX conventions | [`.claude/rules/ui-conventions.md`](.claude/rules/ui-conventions.md) |
-| Testing (how) | [`.claude/rules/testing.md`](.claude/rules/testing.md) |
-| Testing (what) | [`.claude/rules/test-writing.md`](.claude/rules/test-writing.md) |
+The working rules live in [`CLAUDE.md`](CLAUDE.md), one section per area:
+git and workflow, planning, database, Edge Functions, Realtime, testing and UI conventions.
+Read the relevant section before touching an area.
 
 Architecture and routing are documented in [`docs/architecture/`](docs/architecture/)
 and the decision records in [`docs/decisions/`](docs/decisions/).

@@ -7,7 +7,7 @@ How to set up a Supabase project for VERA (new installation or new environment).
 VERA uses two Supabase projects in production: **vera-prod** (real data) and
 **vera-demo** (showcase / sandbox). Every schema change and Edge Function
 deployment runs on **both** projects in the same step. See
-[`.claude/rules/db-migrations.md`](../../.claude/rules/db-migrations.md) for
+[`sql/README.md`](../../sql/README.md) for
 the full policy.
 
 ---
@@ -119,7 +119,7 @@ supabase functions deploy <function-name>
 Auth posture varies per function — see each function's `config.toml`. The full
 catalog and deployment rules live in
 [`docs/architecture/email-notifications.md`](../architecture/email-notifications.md)
-and [`.claude/rules/edge-functions.md`](../../.claude/rules/edge-functions.md).
+and [edge-functions-kong-jwt.md](../architecture/edge-functions-kong-jwt.md).
 
 There is **no** `rpc-proxy` Edge Function in current VERA. Admin RPCs are
 called directly via `supabase.rpc("rpc_admin_*", …)` and gated by
