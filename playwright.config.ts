@@ -87,13 +87,13 @@ export default defineConfig({
       use: { storageState: "e2e/.auth/admin.json" },
     },
     {
-      // Performance — concurrent-jury load test, manual via perf.yml dispatch.
+      // Performance — concurrent-jury load test, run manually with `npx playwright test --project=perf`.
       name: "perf",
       testMatch: /e2e\/perf\//,
     },
     {
       // Product-tour screenshots — captured against /demo/* (DemoAdminLoader handles auth).
-      // Run manually via `npm run screenshots`; CI drift check via screenshots.yml.
+      // Run manually via `npm run screenshots`.
       // Not in the default PR matrix.
       // Viewport tall enough to show full admin content without fullPage scroll,
       // which would blank the left column (fixed sidebar is viewport-only).
