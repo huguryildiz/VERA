@@ -1,4 +1,4 @@
-// vitest.config.allure.js
+// scripts/vitest.allure.config.mjs
 // Used by "npm run test:report" to generate Allure results.
 // The default "npm test" uses vite.config.js (no Allure overhead).
 
@@ -8,14 +8,16 @@ import AllureReporter from "allure-vitest/reporter";
 import path from "path";
 import { fileURLToPath } from "url";
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
+// Repo root: this file lives in scripts/
+const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
 export default defineConfig({
+  root: rootDir,
   plugins: [react()],
   base: "/",
   resolve: {
     alias: {
-      "@": path.resolve(__dirname, "./src"),
+      "@": path.resolve(rootDir, "./src"),
     },
   },
   test: {

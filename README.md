@@ -56,4 +56,4 @@ Start at [docs/README.md](docs/README.md). It covers architecture, decisions (AD
 
 ## License
 
-VERA is proprietary. The source is publicly viewable, but use, redistribution and derivative works need a written license. See [LICENSE.md](LICENSE.md), [SECURITY.md](SECURITY.md) and [CONTRIBUTING.md](CONTRIBUTING.md).
+VERA is proprietary. The source is publicly viewable, but use, redistribution and derivative works need a written license. See [LICENSE.md](LICENSE.md), [SECURITY.md](.github/SECURITY.md) and [CONTRIBUTING.md](.github/CONTRIBUTING.md).

@@ -1,6 +1,7 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import path from 'path'
+import autoprefixer from 'autoprefixer'
 
 export default defineConfig({
   plugins: [react()],
@@ -8,6 +9,10 @@ export default defineConfig({
     alias: {
       "@": path.resolve(__dirname, "./src"),
     },
+  },
+  // PostCSS: vendor prefixes only
+  css: {
+    postcss: { plugins: [autoprefixer()] },
   },
   optimizeDeps: {
     include: ["qr-code-styling"],

@@ -1,6 +1,6 @@
 # Contributing to VERA
 
-VERA is proprietary software — see [`LICENSE.md`](LICENSE.md). The repository is
+VERA is proprietary software — see [`LICENSE.md`](../LICENSE.md). The repository is
 publicly viewable, but the codebase is not open for general contribution.
 
 This document exists for two audiences:
@@ -45,16 +45,16 @@ VITE_SUPABASE_ANON_KEY=<anon-key>
 VITE_RPC_SECRET=<vault-rpc_secret-value>
 ```
 
-Full reference: [`docs/deployment/environment-variables.md`](docs/deployment/environment-variables.md).
+Full reference: [`docs/deployment/environment-variables.md`](../docs/deployment/environment-variables.md).
 
 ### Project Conventions
 
-The working rules live in [`CLAUDE.md`](CLAUDE.md), one section per area:
+The working rules live in [`CLAUDE.md`](../CLAUDE.md), one section per area:
 git and workflow, planning, database, Edge Functions, Realtime, testing and UI conventions.
 Read the relevant section before touching an area.
 
-Architecture and routing are documented in [`docs/architecture/`](docs/architecture/)
-and the decision records in [`docs/decisions/`](docs/decisions/).
+Architecture and routing are documented in [`docs/architecture/`](../docs/architecture/)
+and the decision records in [`docs/decisions/`](../docs/decisions/).
 
 Non-negotiables worth stating up front:
 
@@ -62,7 +62,7 @@ Non-negotiables worth stating up front:
 - **Edge Functions deploy to both projects** — a function present in prod but missing in demo fails silently.
 - **No native form controls.** Use `CustomSelect`, `ConfirmDialog`, `FbAlert` — never `<select>`, `window.confirm`, or inline error text.
 - **Tests ship with the implementation**, in the same commit. Every `qaTest()` ID must exist in `src/test/qa-catalog.json` first.
-- **Documentation updates ship with the change**, not afterward. See the Doc Sync table in [`CLAUDE.md`](CLAUDE.md).
+- **Documentation updates ship with the change**, not afterward. See the Doc Sync table in [`CLAUDE.md`](../CLAUDE.md).
 
 ### Development Workflow
 
@@ -127,4 +127,4 @@ when the change is not self-evident.
 
 By contributing code, documentation, or assets to this repository, you assign all
 copyright in your contribution to the copyright holder named in
-[`LICENSE.md`](LICENSE.md), and confirm you have the right to do so.
+[`LICENSE.md`](../LICENSE.md), and confirm you have the right to do so.
