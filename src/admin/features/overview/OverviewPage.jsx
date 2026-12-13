@@ -1,5 +1,4 @@
 // src/admin/OverviewPage.jsx — Phase 2
-// Prototype source: #page-overview (docs/design/reference/vera-premium-prototype.html ~lines 11758–11982)
 // Single-file overview page: KPIs, juror table, right stack, live feed, completion, charts, top projects.
 import "./OverviewPage.css";
 import { useMemo, useState, useEffect } from "react";

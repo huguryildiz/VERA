@@ -1,5 +1,5 @@
 // src/jury/components/StepperBar.jsx
-// Jury flow stepper header — matches vera-premium-prototype.html dj-stepper-bar.
+// Jury flow stepper header (dj-stepper-bar).
 
 import { Fragment } from "react";
 import { Check } from "lucide-react";

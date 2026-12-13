@@ -59,6 +59,8 @@ export function setDefaultEnv() {
   Deno.env.set("SUPABASE_ANON_KEY", "test-anon-key");
   Deno.env.set("SUPABASE_SERVICE_ROLE_KEY", "test-service-role-key");
   Deno.env.set("AUTO_BACKUP_SECRET", "test-cron-secret");
+  // Emails use the Storage logo derived from SUPABASE_URL, not an override.
+  Deno.env.delete("NOTIFICATION_LOGO_URL");
 }
 
 export function clearSupabaseEnv() {

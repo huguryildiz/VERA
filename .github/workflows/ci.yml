@@ -48,6 +48,7 @@ jobs:
           npm run check:no-table-font-override
           npm run check:js-size
           npm run check:css-size
+          npm run check:docs
 
       - name: Run unit tests
         # `pool=forks` overrides the local `pool: 'vmForks'` (vite.config.js)

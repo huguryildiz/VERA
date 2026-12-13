@@ -15,9 +15,7 @@
 --                                    criteria are managed independently and
 --                                    must survive a framework reassignment).
 --
--- This is an RPC state-mutation test (not a contract-only test). The gap it
--- closes is the "RPC state mutation ~30%" backlog item in
--- docs/testing/page-test-coverage-map.md §1c. The freeze flow is the entry
+-- This is an RPC state-mutation test (not a contract-only test). The freeze flow is the entry
 -- point for outcomes-mapping data, so a regression here would silently
 -- corrupt analytics for an entire period.
 

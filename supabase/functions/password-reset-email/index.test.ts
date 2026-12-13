@@ -5,6 +5,7 @@ import {
   readJson,
   setDefaultEnv,
 } from "../_test/harness.ts";
+import { assertStorageLogos } from "../_test/email-logo.ts";
 import { resetMockConfig, setMockConfig } from "../_test/mock-supabase.ts";
 import { SuccessResponseSchema, ValidationErrorResponseSchema, InternalErrorResponseSchema } from "./schema.ts";
 
@@ -123,6 +124,7 @@ Deno.test("password-reset-email — generateLink success with RESEND calls fetch
     assertEquals(typeof body.ok, "boolean");
     assertEquals(fetchCalls.length, 1);
     assertEquals(fetchCalls[0].url, "https://api.resend.com/emails");
+    assertStorageLogos(fetchCalls[0].init.body as string);
     const payload = JSON.parse(fetchCalls[0].init.body as string);
     assertEquals(payload.to, ["user@test.com"]);
     assertEquals(typeof payload.subject, "string");

@@ -86,9 +86,9 @@ The architectural controls behind these boundaries — tenant isolation via RLS,
 JWT-based admin authentication, single-use jury entry tokens, and audit hash
 chaining — are documented in:
 
-- [`docs/architecture/multi-tenancy.md`](../docs/architecture/multi-tenancy.md) — auth model, tenant resolution, RLS enforcement
-- [`docs/decisions/`](../docs/decisions/) — architectural decision records
-- [`docs/operations/`](../docs/operations/) — audit system and incident runbooks
+- [Multi-tenancy and auth](docs/DESIGN.md#3-multi-tenancy-and-auth) — auth model, tenant resolution, RLS enforcement
+- [Decision records](docs/DESIGN.md#appendix-a-decision-records) — architectural decision records
+- [Audit system](docs/DESIGN.md#9-audit-system) and [Runbooks](docs/DESIGN.md#16-runbooks) — audit system and incident runbooks
 
 ## Secrets
 
@@ -96,4 +96,4 @@ If you discover a credential, API key, or service-role token exposed in this
 repository or in a deployed bundle, report it immediately by email and do not use
 it. Never commit secrets: environment variables belong in `.env.local` (git-ignored)
 and in the Vercel / Supabase project settings, as described in
-[`docs/deployment/environment-variables.md`](../docs/deployment/environment-variables.md).
+[Environment variables](docs/DESIGN.md#13-environment-variables) in `docs/DESIGN.md`.

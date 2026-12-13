@@ -6,8 +6,8 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate, useSearchParams, useLocation } from "react-router-dom";
 import { ArrowLeft, Info, KeyRound, RefreshCw, ShieldOff } from "lucide-react";
-import veraLogoDark from "../assets/vera_logo_dark.png";
-import veraLogoWhite from "../assets/vera_logo_white.png";
+const veraLogoDark = "/vera_logo_dark.png";
+const veraLogoWhite = "/vera_logo_white.png";
 import { listPeriods, listPeriodsPublic, listProjects, verifyEntryReference, verifyEntryToken } from "../shared/api";
 import { setJuryAccess } from "../shared/storage";
 import { setJuryPreload } from "./shared/juryPreloadCache";

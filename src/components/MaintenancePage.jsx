@@ -17,8 +17,8 @@ import { useEffect, useState } from "react";
 import { Wrench, Clock, Activity } from "lucide-react";
 import { useTheme } from "@/shared/theme/ThemeProvider";
 import { formatDateTime } from "@/shared/lib/dateUtils";
-import veraLogoDark from "@/assets/vera_logo_dark.png";
-import veraLogoWhite from "@/assets/vera_logo_white.png";
+const veraLogoDark = "/vera_logo_dark.png";
+const veraLogoWhite = "/vera_logo_white.png";
 
 const DEFAULT_MESSAGE = "VERA is undergoing scheduled maintenance. We'll be back shortly.";
 

@@ -7,8 +7,6 @@ vi.mock("@/shared/theme/ThemeProvider", () => ({
   useTheme: () => ({ theme: "light" }),
 }));
 
-vi.mock("@/assets/vera_logo_dark.png", () => ({ default: "dark-logo.png" }));
-vi.mock("@/assets/vera_logo_white.png", () => ({ default: "white-logo.png" }));
 
 const {
   mockGetSession,

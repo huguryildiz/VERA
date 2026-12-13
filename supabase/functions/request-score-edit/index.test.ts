@@ -7,6 +7,7 @@ import {
   setDefaultEnv,
   stubFetch,
 } from "../_test/harness.ts";
+import { assertStorageLogos } from "../_test/email-logo.ts";
 import { resetMockConfig, setMockConfig } from "../_test/mock-supabase.ts";
 import {
   SuccessResponseSchema,
@@ -185,9 +186,12 @@ Deno.test(
         audit_logs: { insert: { data: null, error: null } },
       },
     });
-    const restoreFetch = stubFetch(async () =>
-      new Response(JSON.stringify({ id: "email-id" }), { status: 200 })
-    );
+    // Capture the Resend request body to inspect the email HTML.
+    const resendBodies: string[] = [];
+    const restoreFetch = stubFetch(async (_input, init) => {
+      resendBodies.push((init?.body ?? "").toString());
+      return new Response(JSON.stringify({ id: "email-id" }), { status: 200 });
+    });
     try {
       Deno.env.set("RESEND_API_KEY", "test-key");
       const res = await handler(
@@ -202,6 +206,7 @@ Deno.test(
       assertEquals(res.status, 200);
       const body = await readJson(res);
       SuccessResponseSchema.parse(body);
+      assertStorageLogos(resendBodies[0]);
     } finally {
       restoreFetch();
       Deno.env.delete("RESEND_API_KEY");

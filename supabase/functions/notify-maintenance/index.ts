@@ -20,6 +20,7 @@ import {
   SuccessResponseSchema,
   InternalErrorResponseSchema,
 } from "./schema.ts";
+import { defaultLogoUrl } from "../_shared/email-logo.ts";
 
 interface MaintenancePayload {
   message?: string;
@@ -86,7 +87,7 @@ function buildMaintenanceEmail(params: {
 }): string {
   const logoHtml = params.logoUrl && params.logoUrl.trim() !== ""
     ? `<img src="${escapeHtml(params.logoUrl)}" alt="VERA" width="160" style="display:block; margin:0 auto; height:auto;" />`
-    : `<img src="https://vera-eval.app/vera_logo_dark.png" alt="VERA" width="120" style="display:block; border:0;" />`;
+    : `<img src="${escapeHtml(defaultLogoUrl())}" alt="VERA" width="120" style="display:block; border:0;" />`;
 
   const greeting = params.recipientName
     ? `<p style="margin:0 0 8px; font-size:15px; line-height:1.7; color:#a0aec0;">Hello, <strong style="color:#fff;">${escapeHtml(params.recipientName)}</strong>.</p>`

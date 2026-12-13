@@ -1,6 +1,5 @@
 // src/admin/ExportPage.jsx — Phase 9
 // Export & Backup page wired to export handlers.
-// Prototype: vera-premium-prototype.html lines 15621–15647
 
 import "./ExportPage.css";
 import { useCallback, useRef, useState } from "react";

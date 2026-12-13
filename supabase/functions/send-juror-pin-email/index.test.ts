@@ -6,6 +6,7 @@ import {
   setDefaultEnv,
   stubFetch,
 } from "../_test/harness.ts";
+import { assertStorageLogos } from "../_test/email-logo.ts";
 import { resetMockConfig, setMockConfig } from "../_test/mock-supabase.ts";
 import {
   SuccessResponseSchema,
@@ -82,7 +83,11 @@ Deno.test("send-juror-pin-email — Resend success, PIN present in text payload"
     return new Response(JSON.stringify({ id: "email-ok" }), { status: 200 });
   });
   try {
-    const res = await handler(makeRequest({ token: "jwt", body: validBody }));
+    // A token URL makes the email include the QR code.
+    const res = await handler(makeRequest({
+      token: "jwt",
+      body: { ...validBody, tokenUrl: "https://vera-eval.app?eval=abc123" },
+    }));
     assertEquals(res.status, 200);
     const body = await readJson(res) as { ok: boolean; sent: boolean };
     assertEquals(body.ok, true);
@@ -91,6 +96,7 @@ Deno.test("send-juror-pin-email — Resend success, PIN present in text payload"
     assertEquals(typeof body.sent, "boolean");
     assert(fetchCalls.length >= 1, "expected Resend fetch");
     assertEquals(fetchCalls[0].url, "https://api.resend.com/emails");
+    assertStorageLogos(fetchCalls[0].body, { qr: true });
     // PII assertion: PIN must appear in the text field of the Resend payload
     const parsed = JSON.parse(fetchCalls[0].body) as { text?: string };
     assert(parsed.text?.includes("7842"), "expected PIN in Resend text payload");

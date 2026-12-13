@@ -14,6 +14,7 @@
 import { writeEdgeAuditLog } from "../_shared/audit-log.ts";
 import { requireAdminCaller } from "../_shared/admin-auth.ts";
 import { RequestPayloadSchema, type RequestPayload } from "./schema.ts";
+import { defaultLogoUrl, qrCenterLogoUrl } from "../_shared/email-logo.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -68,13 +69,13 @@ function buildHtml(params: {
 }): string {
   const logo = params.logoUrl
     ? `<img src="${escapeHtml(params.logoUrl)}" alt="VERA" width="160" style="display:block;margin:0 auto;height:auto;" />`
-    : `<img src="https://vera-eval.app/vera_logo_dark.png" alt="VERA" width="120" style="display:block; border:0;" />`;
+    : `<img src="${escapeHtml(defaultLogoUrl())}" alt="VERA" width="120" style="display:block; border:0;" />`;
 
   const pinDigits = params.pin.split("").map((d) =>
     `<span style="display:inline-block;width:52px;height:64px;line-height:64px;text-align:center;background:rgba(255,255,255,0.06);border:2px solid rgba(108,71,255,0.4);border-radius:8px;font-size:36px;font-weight:800;color:#ffffff;font-family:monospace;margin:0 4px;">${escapeHtml(d)}</span>`
   ).join("");
 
-  const qrLogoUrl = "https://vera-eval.app/vera_logo_white.png";
+  const qrLogoUrl = qrCenterLogoUrl();
   const qrUrl = params.tokenUrl
     ? `https://quickchart.io/qr?text=${encodeURIComponent(params.tokenUrl)}&size=220&ecLevel=H&dark=1e3a5f&light=ffffff&dotStyle=rounded&finderStyle=rounded&finderDotStyle=dot&centerImageUrl=${encodeURIComponent(qrLogoUrl)}&centerImageSizeRatio=0.46`
     : "";

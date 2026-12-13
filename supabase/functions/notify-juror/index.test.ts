@@ -14,6 +14,7 @@ import {
   setDefaultEnv,
   stubFetch,
 } from "../_test/harness.ts";
+import { assertStorageLogos } from "../_test/email-logo.ts";
 import { resetMockConfig, setMockConfig } from "../_test/mock-supabase.ts";
 import {
   SuccessResponseSchema,
@@ -304,6 +305,7 @@ Deno.test("notify-juror — Resend success → 200 sent=true, juror email in pay
     assertEquals(typeof body.sent, "boolean");
     assert(fetchCalls.length >= 1, "expected Resend fetch");
     assertEquals(fetchCalls[0].url, "https://api.resend.com/emails");
+    assertStorageLogos(fetchCalls[0].body, { qr: true });
     assert(fetchCalls[0].body.includes("ali@test.com"), "expected juror email in Resend payload");
   } finally {
     restore();

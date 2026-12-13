@@ -13,6 +13,7 @@ import {
   setDefaultEnv,
   stubFetch,
 } from "../_test/harness.ts";
+import { assertStorageLogos } from "../_test/email-logo.ts";
 import {
   SuccessResponseSchema,
   ValidationErrorResponseSchema,
@@ -322,6 +323,7 @@ Deno.test(
 
       assert(fetchCalls.length >= 1, "expected Resend fetch");
       assertEquals(fetchCalls[0].url, "https://api.resend.com/emails");
+      assertStorageLogos(fetchCalls[0].body);
       assert(
         fetchCalls[0].body.includes("admin@tedu.edu"),
         "expected admin email in Resend payload",

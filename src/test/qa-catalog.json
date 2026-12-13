@@ -14473,5 +14473,65 @@
     "risk": "Without cleanup, the fetch fires after unmount and React warns about state updates on unmounted components.",
     "coverageStrength": "behaviour",
     "severity": "important"
+  },
+  {
+    "id": "edge.shared.email-logo.01",
+    "module": "Edge / _shared/email-logo",
+    "area": "branding",
+    "story": "Email logo URLs point at the project's Storage bucket",
+    "scenario": "SUPABASE_URL with a trailing slash → dark and white logo URLs under /storage/v1/object/public/vera_logo/",
+    "whyItMatters": "Emails must not depend on the web app's static files for their logos.",
+    "risk": "Broken logo in every outgoing email after a web deploy.",
+    "coverageStrength": "Strong",
+    "severity": "medium",
+    "status": "backlog"
+  },
+  {
+    "id": "edge.shared.email-logo.02",
+    "module": "Edge / _shared/email-logo",
+    "area": "branding",
+    "story": "No logo URL without SUPABASE_URL",
+    "scenario": "SUPABASE_URL unset → both helpers return an empty string",
+    "whyItMatters": "A missing base URL must not produce a malformed absolute URL.",
+    "risk": "Emails reference a relative or wrong host for the logo.",
+    "coverageStrength": "Strong",
+    "severity": "medium",
+    "status": "backlog"
+  },
+  {
+    "id": "edge.real.email-verification-send.logo",
+    "module": "Edge / email-verification-send",
+    "area": "branding",
+    "story": "Verification email loads its logo from Storage",
+    "scenario": "RESEND key set, NOTIFICATION_LOGO_URL unset → HTML has the Storage dark logo and no vera-eval.app logo",
+    "whyItMatters": "The web app's public folder can be removed without breaking emails.",
+    "risk": "Broken logo in verification emails.",
+    "coverageStrength": "Strong",
+    "severity": "medium",
+    "status": "backlog"
+  },
+  {
+    "id": "edge.invite.logo",
+    "module": "Edge / invite-org-admin",
+    "area": "branding",
+    "story": "Invite email loads its logo from Storage",
+    "scenario": "New user invite with RESEND key set → HTML has the Storage dark logo and no vera-eval.app logo",
+    "whyItMatters": "The web app's public folder can be removed without breaking emails.",
+    "risk": "Broken logo in admin invite emails.",
+    "coverageStrength": "Strong",
+    "severity": "medium",
+    "status": "backlog"
+  },
+  {
+    "id": "edge.real.notify-maintenance.logo",
+    "module": "Edge / notify-maintenance",
+    "area": "branding",
+    "story": "Maintenance email loads its logo from Storage",
+    "scenario": "One active org admin with RESEND key set → HTML has the Storage dark logo and no vera-eval.app logo",
+    "whyItMatters": "The web app's public folder can be removed without breaking emails.",
+    "risk": "Broken logo in maintenance notices.",
+    "coverageStrength": "Strong",
+    "severity": "medium",
+    "status": "backlog"
   }
 ]

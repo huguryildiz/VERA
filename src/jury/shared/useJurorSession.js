@@ -16,7 +16,7 @@
 //
 // PIN lockout policy is DB-enforced and policy-driven. The state here
 // is purely display state reflecting what the RPC returns.
-// See: docs/refactor/phase-00-baseline.md — PIN Failure and Lockout Policy.
+// See: rpc_jury_verify_pin in sql/migrations/005_rpcs_jury.sql for the lockout rules.
 // ============================================================
 
 import { useState } from "react";

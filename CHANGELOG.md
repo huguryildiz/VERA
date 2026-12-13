@@ -22,8 +22,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/huguryildiz/VERA/main/src/assets/vera_logo_dark.png">
-    <img src="https://raw.githubusercontent.com/huguryildiz/VERA/main/src/assets/vera_logo_white.png" alt="VERA" width="360">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/huguryildiz/VERA/main/public/vera_logo_dark.png">
+    <img src="https://raw.githubusercontent.com/huguryildiz/VERA/main/public/vera_logo_white.png" alt="VERA" width="360">
   </picture>
 </p>
 

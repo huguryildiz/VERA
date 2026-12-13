@@ -24,6 +24,7 @@
 import { writeEdgeAuditLog } from "../_shared/audit-log.ts";
 import { requireAdminCaller } from "../_shared/admin-auth.ts";
 import { RequestPayloadSchema, type RequestPayload } from "./schema.ts";
+import { defaultLogoUrl } from "../_shared/email-logo.ts";
 
 interface Payload {
   recipients: string[];
@@ -76,7 +77,7 @@ function buildHtml(params: {
 }): string {
   const logo = params.logoUrl
     ? `<img src="${escapeHtml(params.logoUrl)}" alt="VERA" width="160" style="display:block;margin:0 auto;height:auto;" />`
-    : `<img src="https://vera-eval.app/vera_logo_dark.png" alt="VERA" width="120" style="display:block; border:0;" />`;
+    : `<img src="${escapeHtml(defaultLogoUrl())}" alt="VERA" width="120" style="display:block; border:0;" />`;
 
   const icon = formatIcon(params.mimeType);
 

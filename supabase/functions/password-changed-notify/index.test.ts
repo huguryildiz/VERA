@@ -13,6 +13,7 @@ import {
   setDefaultEnv,
   stubFetch,
 } from "../_test/harness.ts";
+import { assertStorageLogos } from "../_test/email-logo.ts";
 import { resetMockConfig, setMockConfig } from "../_test/mock-supabase.ts";
 import {
   SuccessResponseSchema,
@@ -278,6 +279,7 @@ Deno.test(
       assertEquals(typeof body.ok, "boolean");
       assert(fetchCalls.length >= 1, "expected Resend fetch");
       assertEquals(fetchCalls[0].url, "https://api.resend.com/emails");
+      assertStorageLogos(fetchCalls[0].body);
       assert(
         fetchCalls[0].body.includes("admin@test.com"),
         "expected user email in Resend payload",

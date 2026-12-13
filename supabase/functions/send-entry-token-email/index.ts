@@ -15,6 +15,7 @@
 import { writeEdgeAuditLog } from "../_shared/audit-log.ts";
 import { requireAdminCaller } from "../_shared/admin-auth.ts";
 import { RequestPayloadSchema, type RequestPayload } from "./schema.ts";
+import { defaultLogoUrl, qrCenterLogoUrl } from "../_shared/email-logo.ts";
 
 interface Payload {
   recipientEmail: string;
@@ -79,7 +80,7 @@ function buildHtml(params: {
   const linesHtml = params.rawHtmlLines.join("");
   const logo = params.logoUrl
     ? `<img src="${escapeHtml(params.logoUrl)}" alt="VERA" width="160" style="display:block;margin:0 auto;height:auto;" />`
-    : `<img src="https://vera-eval.app/vera_logo_dark.png" alt="VERA" width="120" style="display:block; border:0;" />`;
+    : `<img src="${escapeHtml(defaultLogoUrl())}" alt="VERA" width="120" style="display:block; border:0;" />`;
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -185,7 +186,7 @@ Deno.serve(async (req: Request) => {
     ].filter(Boolean).join("\n\n");
 
     const envLogoUrl = Deno.env.get("NOTIFICATION_LOGO_URL") || "";
-    const qrLogoUrl = "https://vera-eval.app/vera_logo_white.png";
+    const qrLogoUrl = qrCenterLogoUrl();
     const qrUrl = `https://quickchart.io/qr?text=${encodeURIComponent(payload.tokenUrl)}&size=220&ecLevel=H&dark=1e3a5f&light=ffffff&dotStyle=rounded&finderStyle=rounded&finderDotStyle=dot&centerImageUrl=${encodeURIComponent(qrLogoUrl)}&centerImageSizeRatio=0.46`;
 
     const html = buildHtml({

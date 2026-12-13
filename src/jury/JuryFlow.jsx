@@ -1,7 +1,7 @@
 // src/jury/JuryFlow.jsx
 // ============================================================
 // Main jury flow router — orchestrates all jury evaluation steps
-// with dark glassmorphism design matching vera-premium-prototype.html
+// with the dark glassmorphism design
 // ============================================================
 
 import { useState, useEffect } from "react";

@@ -5,7 +5,9 @@ import {
   makeRequest,
   readJson,
   setDefaultEnv,
+  stubFetch,
 } from "../_test/harness.ts";
+import { assertStorageLogos } from "../_test/email-logo.ts";
 import { resetMockConfig, setMockConfig } from "../_test/mock-supabase.ts";
 import {
   SuccessResponseSchema,
@@ -435,3 +437,46 @@ Deno.test(
     InternalErrorResponseSchema.parse(body);
   }
 );
+
+// qa: edge.real.notify-maintenance.logo
+Deno.test("notify-maintenance — maintenance email loads its logo from Storage", async () => {
+  const handler = await setup();
+  Deno.env.set("RESEND_API_KEY", "re_test");
+  setMockConfig({
+    authGetUser: { data: { user: { id: "super1", email: "super@test.com" } as unknown as { id: string } }, error: null },
+    tables: {
+      memberships: {
+        selectMaybeSingle: { data: { organization_id: null }, error: null },
+        selectList: {
+          data: [
+            {
+              user_id: "u1",
+              organization_id: "org1",
+              organizations: { id: "org1", name: "Test Org", status: "active" },
+            },
+          ],
+          error: null,
+        },
+      },
+    },
+    adminListUsers: {
+      data: { users: [{ id: "u1", email: "admin@test.com" }] },
+      error: null,
+    },
+  });
+  // Capture every Resend request body.
+  const resendBodies: string[] = [];
+  const restore = stubFetch(async (_input, init) => {
+    resendBodies.push((init?.body ?? "").toString());
+    return new Response(JSON.stringify({ id: "email-ok" }), { status: 200 });
+  });
+  try {
+    const res = await handler(makeRequest({ token: "super-jwt", body: {} }));
+    assertEquals(res.status, 200);
+    assert(resendBodies.length >= 1, "expected Resend fetch");
+    assertStorageLogos(resendBodies[0]);
+  } finally {
+    restore();
+    Deno.env.delete("RESEND_API_KEY");
+  }
+});

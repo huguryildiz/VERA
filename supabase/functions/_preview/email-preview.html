@@ -35,6 +35,15 @@
   <div id="preview"></div>
 
   <script>
+    // Logos come from a project's Storage bucket, as in sent emails.
+    // Open the file with ?supabase=https://<ref>.supabase.co to show them.
+    const SUPABASE_BASE = (new URLSearchParams(location.search).get("supabase") || "").replace(/\/+$/, "");
+    const LOGO_BUCKET = SUPABASE_BASE ? `${SUPABASE_BASE}/storage/v1/object/public/vera_logo` : "";
+    // Header logo; empty without ?supabase.
+    const LOGO_DARK = LOGO_BUCKET ? `${LOGO_BUCKET}/email-logo-dark.png` : "";
+    // QR centre logo; without it the QR code renders with no centre logo.
+    const QR_LOGO = LOGO_BUCKET ? `${LOGO_BUCKET}/email-logo-white.png` : "";
+
     function mkScopeBlock(org, period) {
       return `
         <div style="margin:0 0 18px; border:1px solid rgba(108,71,255,0.5); border-radius:16px; background:rgba(255,255,255,0.03); overflow:hidden;">
@@ -57,7 +66,7 @@
             <table width="600" cellpadding="0" cellspacing="0" border="0" style="max-width:600px; width:100%; background:linear-gradient(160deg,#1a1a2e 0%,#16213e 60%,#0f3460 100%); border-radius:16px; overflow:hidden; box-shadow:0 8px 40px rgba(0,0,0,0.5);">
               <tr><td style="background:linear-gradient(90deg,#6c47ff,#a78bfa,#6c47ff); height:4px; font-size:0; line-height:0;">&nbsp;</td></tr>
               <tr><td align="center" style="padding:40px 40px 20px;">
-                <img src="https://vera-eval.app/vera_logo_dark.png" alt="VERA" width="120" style="display:block; border:0;" />
+                <img src="${LOGO_DARK}" alt="VERA" width="120" style="display:block; border:0;" />
               </td></tr>
               <tr><td align="center" style="padding:8px 48px 12px;">
                 <h1 style="margin:0; font-size:25px; font-weight:700; color:#ffffff; letter-spacing:-0.5px;">${title}</h1>
@@ -85,7 +94,7 @@
             <table width="600" cellpadding="0" cellspacing="0" border="0" style="max-width:600px; width:100%; background:linear-gradient(160deg,#1a1a2e 0%,#16213e 60%,#0f3460 100%); border-radius:16px; overflow:hidden; box-shadow:0 8px 40px rgba(0,0,0,0.5);">
               <tr><td style="background:linear-gradient(90deg,#6c47ff,#a78bfa,#6c47ff); height:4px; font-size:0; line-height:0;">&nbsp;</td></tr>
               <tr><td align="center" style="padding:40px 40px 20px;">
-                <img src="https://vera-eval.app/vera_logo_dark.png" alt="VERA" width="120" style="display:block; border:0;" />
+                <img src="${LOGO_DARK}" alt="VERA" width="120" style="display:block; border:0;" />
               </td></tr>
               <tr><td align="center" style="padding:8px 48px 12px;">
                 <h1 style="margin:0; font-size:25px; font-weight:700; color:#ffffff; letter-spacing:-0.5px;">${title}</h1>
@@ -114,7 +123,7 @@
       const organizationInstitution = "TED University";
       const periodName = "Spring 2026";
       const expiresIn = "24h";
-      const qrLogoUrl = "https://vera-eval.app/vera_logo_white.png";
+      const qrLogoUrl = QR_LOGO;
       const qrUrl = `https://quickchart.io/qr?text=${encodeURIComponent(tokenUrl)}&size=220&ecLevel=H&dark=1e3a5f&light=ffffff&dotStyle=rounded&finderStyle=rounded&finderDotStyle=dot&centerImageUrl=${encodeURIComponent(qrLogoUrl)}&centerImageSizeRatio=0.46`;
       const scopeBlock = mkScopeBlock(organizationInstitution, periodName);
 
@@ -124,7 +133,7 @@
             <table width="600" cellpadding="0" cellspacing="0" border="0" style="max-width:600px; width:100%; background:linear-gradient(160deg,#1a1a2e 0%,#16213e 60%,#0f3460 100%); border-radius:16px; overflow:hidden; box-shadow:0 8px 40px rgba(0,0,0,0.5);">
               <tr><td style="background:linear-gradient(90deg,#6c47ff,#a78bfa,#6c47ff); height:4px; font-size:0; line-height:0;">&nbsp;</td></tr>
               <tr><td align="center" style="padding:40px 40px 20px;">
-                <img src="https://vera-eval.app/vera_logo_dark.png" alt="VERA" width="120" style="display:block; border:0;" />
+                <img src="${LOGO_DARK}" alt="VERA" width="120" style="display:block; border:0;" />
               </td></tr>
               <tr><td align="center" style="padding:8px 48px 12px;">
                 <h1 style="margin:0; font-size:25px; font-weight:700; color:#ffffff; letter-spacing:-0.5px;">Jury Evaluation Access</h1>
@@ -167,7 +176,7 @@
       const organization = "TED University";
       const periodLabel = "EE 492 — Spring 2026";
       const tokenUrl = "https://vera-eval.app?eval=PREVIEW-TOKEN-2026";
-      const qrLogoUrl = "https://vera-eval.app/vera_logo_white.png";
+      const qrLogoUrl = QR_LOGO;
       const qrUrl = `https://quickchart.io/qr?text=${encodeURIComponent(tokenUrl)}&size=220&ecLevel=H&dark=1e3a5f&light=ffffff&dotStyle=rounded&finderStyle=rounded&finderDotStyle=dot&centerImageUrl=${encodeURIComponent(qrLogoUrl)}&centerImageSizeRatio=0.46`;
 
       const digits = pin.split("").map(d =>
@@ -182,7 +191,7 @@
             <table width="600" cellpadding="0" cellspacing="0" border="0" style="max-width:600px; width:100%; background:linear-gradient(160deg,#1a1a2e 0%,#16213e 60%,#0f3460 100%); border-radius:16px; overflow:hidden; box-shadow:0 8px 40px rgba(0,0,0,0.5);">
               <tr><td style="background:linear-gradient(90deg,#6c47ff,#a78bfa,#6c47ff); height:4px; font-size:0; line-height:0;">&nbsp;</td></tr>
               <tr><td align="center" style="padding:40px 40px 20px;">
-                <img src="https://vera-eval.app/vera_logo_dark.png" alt="VERA" width="120" style="display:block; border:0;" />
+                <img src="${LOGO_DARK}" alt="VERA" width="120" style="display:block; border:0;" />
               </td></tr>
               <tr><td align="center" style="padding:8px 48px 12px;">
                 <h1 style="margin:0; font-size:25px; font-weight:700; color:#ffffff; letter-spacing:-0.5px;">Your Evaluation PIN</h1>
@@ -249,7 +258,7 @@
             <table width="600" cellpadding="0" cellspacing="0" border="0" style="max-width:600px; width:100%; background:linear-gradient(160deg,#1a1a2e 0%,#16213e 60%,#0f3460 100%); border-radius:16px; overflow:hidden; box-shadow:0 8px 40px rgba(0,0,0,0.5);">
               <tr><td style="background:linear-gradient(90deg,#6c47ff,#a78bfa,#6c47ff); height:4px; font-size:0; line-height:0;">&nbsp;</td></tr>
               <tr><td align="center" style="padding:40px 40px 20px;">
-                <img src="https://vera-eval.app/vera_logo_dark.png" alt="VERA" width="120" style="display:block; border:0;" />
+                <img src="${LOGO_DARK}" alt="VERA" width="120" style="display:block; border:0;" />
               </td></tr>
               <tr><td align="center" style="padding:8px 48px 12px;">
                 <h1 style="margin:0; font-size:25px; font-weight:700; color:#ffffff; letter-spacing:-0.5px;">Export Report</h1>
@@ -306,7 +315,7 @@
             <table width="600" cellpadding="0" cellspacing="0" border="0" style="max-width:600px; width:100%; background:linear-gradient(160deg,#1a1a2e 0%,#16213e 60%,#0f3460 100%); border-radius:16px; overflow:hidden; box-shadow:0 8px 40px rgba(0,0,0,0.5);">
               <tr><td style="background:linear-gradient(90deg,#d97706,#fbbf24,#d97706); height:4px; font-size:0; line-height:0;">&nbsp;</td></tr>
               <tr><td align="center" style="padding:40px 40px 20px;">
-                <img src="https://vera-eval.app/vera_logo_dark.png" alt="VERA" width="120" style="display:block; border:0;" />
+                <img src="${LOGO_DARK}" alt="VERA" width="120" style="display:block; border:0;" />
               </td></tr>
               <tr><td align="center" style="padding:8px 48px 12px;">
                 <h1 style="margin:0; font-size:25px; font-weight:700; color:#ffffff; letter-spacing:-0.5px;">Scheduled Maintenance</h1>
@@ -351,7 +360,7 @@
             <table width="600" cellpadding="0" cellspacing="0" border="0" style="max-width:600px; width:100%; background:linear-gradient(160deg,#1a1a2e 0%,#16213e 60%,#0f3460 100%); border-radius:16px; overflow:hidden; box-shadow:0 8px 40px rgba(0,0,0,0.5);">
               <tr><td style="background:linear-gradient(90deg,#d97706,#fbbf24,#d97706); height:4px; font-size:0; line-height:0;">&nbsp;</td></tr>
               <tr><td align="center" style="padding:40px 40px 20px;">
-                <img src="https://vera-eval.app/vera_logo_dark.png" alt="VERA" width="120" style="display:block; border:0;" />
+                <img src="${LOGO_DARK}" alt="VERA" width="120" style="display:block; border:0;" />
               </td></tr>
               <tr><td align="center" style="padding:8px 48px 12px;">
                 <h1 style="margin:0; font-size:25px; font-weight:700; color:#ffffff; letter-spacing:-0.5px;">Platform Under Maintenance</h1>
@@ -395,7 +404,7 @@
             <table width="600" cellpadding="0" cellspacing="0" border="0" style="max-width:600px; width:100%; background:linear-gradient(160deg,#1a1a2e 0%,#16213e 60%,#0f3460 100%); border-radius:16px; overflow:hidden; box-shadow:0 8px 40px rgba(0,0,0,0.5);">
               <tr><td style="background:linear-gradient(90deg,#f59e0b,#ef4444,#f59e0b); height:4px; font-size:0; line-height:0;">&nbsp;</td></tr>
               <tr><td align="center" style="padding:40px 40px 20px;">
-                <img src="https://vera-eval.app/vera_logo_dark.png" alt="VERA" width="120" style="display:block; border:0;" />
+                <img src="${LOGO_DARK}" alt="VERA" width="120" style="display:block; border:0;" />
               </td></tr>
               <tr><td align="center" style="padding:8px 48px 12px;">
                 <h1 style="margin:0; font-size:25px; font-weight:700; color:#ffffff; letter-spacing:-0.5px;">PIN Reset Request</h1>
@@ -437,7 +446,7 @@
             <table width="600" cellpadding="0" cellspacing="0" border="0" style="max-width:600px; width:100%; background:linear-gradient(160deg,#1a1a2e 0%,#16213e 60%,#0f3460 100%); border-radius:16px; overflow:hidden; box-shadow:0 8px 40px rgba(0,0,0,0.5);">
               <tr><td style="background:linear-gradient(90deg,#6c47ff,#a78bfa,#6c47ff); height:4px; font-size:0; line-height:0;">&nbsp;</td></tr>
               <tr><td align="center" style="padding:40px 40px 20px;">
-                <img src="https://vera-eval.app/vera_logo_dark.png" alt="VERA" width="120" style="display:block; border:0;" />
+                <img src="${LOGO_DARK}" alt="VERA" width="120" style="display:block; border:0;" />
               </td></tr>
               <tr><td align="center" style="padding:8px 48px 12px;">
                 <h1 style="margin:0; font-size:25px; font-weight:700; color:#ffffff; letter-spacing:-0.5px;">You've Been Invited</h1>
@@ -477,7 +486,7 @@
             <table width="600" cellpadding="0" cellspacing="0" border="0" style="max-width:600px; width:100%; background:linear-gradient(160deg,#1a1a2e 0%,#16213e 60%,#0f3460 100%); border-radius:16px; overflow:hidden; box-shadow:0 8px 40px rgba(0,0,0,0.5);">
               <tr><td style="background:linear-gradient(90deg,#3b82f6,#6366f1,#3b82f6); height:4px; font-size:0; line-height:0;">&nbsp;</td></tr>
               <tr><td align="center" style="padding:40px 40px 20px;">
-                <img src="https://vera-eval.app/vera_logo_dark.png" alt="VERA" width="120" style="display:block; border:0;" />
+                <img src="${LOGO_DARK}" alt="VERA" width="120" style="display:block; border:0;" />
               </td></tr>
               <tr><td align="center" style="padding:8px 48px 12px;">
                 <h1 style="margin:0; font-size:25px; font-weight:700; color:#ffffff; letter-spacing:-0.5px;">Score Edit Request</h1>
@@ -516,7 +525,7 @@
             <table width="600" cellpadding="0" cellspacing="0" border="0" style="max-width:600px; width:100%; background:linear-gradient(160deg,#1a1a2e 0%,#16213e 60%,#0f3460 100%); border-radius:16px; overflow:hidden; box-shadow:0 8px 40px rgba(0,0,0,0.5);">
               <tr><td style="background:linear-gradient(90deg,#d97706,#f59e0b,#d97706); height:4px; font-size:0; line-height:0;">&nbsp;</td></tr>
               <tr><td align="center" style="padding:40px 40px 20px;">
-                <img src="https://vera-eval.app/vera_logo_dark.png" alt="VERA" width="120" style="display:block; border:0;" />
+                <img src="${LOGO_DARK}" alt="VERA" width="120" style="display:block; border:0;" />
               </td></tr>
               <tr><td align="center" style="padding:8px 48px 12px;">
                 <h1 style="margin:0; font-size:25px; font-weight:700; color:#ffffff; letter-spacing:-0.5px;">Period Unlock Request</h1>
@@ -576,7 +585,7 @@
             <table width="600" cellpadding="0" cellspacing="0" border="0" style="max-width:600px; width:100%; background:linear-gradient(160deg,#1a1a2e 0%,#16213e 60%,#0f3460 100%); border-radius:16px; overflow:hidden; box-shadow:0 8px 40px rgba(0,0,0,0.5);">
               <tr><td style="background:${accentBand}; height:4px; font-size:0; line-height:0;">&nbsp;</td></tr>
               <tr><td align="center" style="padding:40px 40px 20px;">
-                <img src="https://vera-eval.app/vera_logo_dark.png" alt="VERA" width="120" style="display:block; border:0;" />
+                <img src="${LOGO_DARK}" alt="VERA" width="120" style="display:block; border:0;" />
               </td></tr>
               <tr><td align="center" style="padding:8px 48px 12px;">
                 <h1 style="margin:0; font-size:25px; font-weight:700; color:#ffffff; letter-spacing:-0.5px;">${title}</h1>
@@ -618,7 +627,7 @@
       const remaining = total - completed;
       const pct = Math.round((completed / total) * 100);
       const evalUrl = "https://vera-eval.app?eval=demo-token-preview";
-      const qrLogoUrl = "https://vera-eval.app/vera_logo_white.png";
+      const qrLogoUrl = QR_LOGO;
       const qrUrl = `https://quickchart.io/qr?text=${encodeURIComponent(evalUrl)}&size=220&ecLevel=H&dark=1e3a5f&light=ffffff&dotStyle=rounded&finderStyle=rounded&finderDotStyle=dot&centerImageUrl=${encodeURIComponent(qrLogoUrl)}&centerImageSizeRatio=0.46`;
 
       const scopeBlock = mkScopeBlock(institution, period);
@@ -660,7 +669,7 @@
               style="max-width:600px;width:100%;background:linear-gradient(160deg,#1a1a2e 0%,#16213e 60%,#0f3460 100%);border-radius:16px;overflow:hidden;box-shadow:0 8px 40px rgba(0,0,0,0.5);">
               <tr><td style="background:linear-gradient(90deg,#6c47ff,#a78bfa,#6c47ff);height:4px;font-size:0;line-height:0;">&nbsp;</td></tr>
               <tr><td align="center" style="padding:40px 40px 20px;">
-                <img src="https://vera-eval.app/vera_logo_dark.png" alt="VERA" width="120" style="display:block;border:0;" />
+                <img src="${LOGO_DARK}" alt="VERA" width="120" style="display:block;border:0;" />
               </td></tr>
               <tr><td align="center" style="padding:8px 48px 12px;">
                 <h1 style="margin:0;font-size:25px;font-weight:700;color:#ffffff;letter-spacing:-0.5px;">Evaluation Reminder</h1>

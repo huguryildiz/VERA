@@ -4,7 +4,9 @@ import {
   makeRequest,
   readJson,
   setDefaultEnv,
+  stubFetch,
 } from "../_test/harness.ts";
+import { assertStorageLogos } from "../_test/email-logo.ts";
 import {
   SuccessResponseSchema,
   ValidationErrorResponseSchema,
@@ -488,3 +490,47 @@ Deno.test(
     InternalErrorResponseSchema.parse(body);
   }
 );
+
+// qa: edge.invite.logo
+Deno.test("invite-org-admin — invite email loads its logo from Storage", async () => {
+  const handler = await setup();
+  Deno.env.set("RESEND_API_KEY", "re_test");
+  setMockConfig({
+    authGetUser: { data: { user: { id: "caller-1" } }, error: null },
+    rpc: {
+      _assert_can_invite: { data: null, error: null },
+      rpc_admin_find_user_by_email: { data: [], error: null },
+    },
+    adminGenerateLink: {
+      data: {
+        properties: { action_link: "https://vera-eval.app/invite/accept?token=abc" },
+        user: { id: "new-user-1" },
+      },
+      error: null,
+    },
+    tables: {
+      organizations: { selectSingle: { data: { institution: "Acme" }, error: null } },
+      memberships: { insert: { data: null, error: null } },
+      profiles: { insert: { data: null, error: null } },
+      audit_logs: { insert: { data: null, error: null } },
+    },
+  });
+  // Capture every Resend request body.
+  const resendBodies: string[] = [];
+  const restore = stubFetch(async (_input, init) => {
+    resendBodies.push((init?.body ?? "").toString());
+    return new Response(JSON.stringify({ id: "email-ok" }), { status: 200 });
+  });
+  try {
+    const res = await handler(makeRequest({
+      token: "valid",
+      body: { org_id: "o1", email: "new@example.com" },
+    }));
+    assertEquals(res.status, 200);
+    assert(resendBodies.length >= 1, "expected Resend fetch");
+    assertStorageLogos(resendBodies[0]);
+  } finally {
+    restore();
+    Deno.env.delete("RESEND_API_KEY");
+  }
+});

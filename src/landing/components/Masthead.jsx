@@ -1,8 +1,8 @@
 import { useNavigate } from "react-router-dom";
 import { Sun, Moon, KeyRound, ArrowRight } from "lucide-react";
 import { useTheme } from "@/shared/theme/ThemeProvider";
-import logoDark from "@/assets/vera_logo_dark.png";
-import logoWhite from "@/assets/vera_logo_white.png";
+const logoDark = "/vera_logo_dark.png";
+const logoWhite = "/vera_logo_white.png";
 
 export default function Masthead() {
   const navigate = useNavigate();

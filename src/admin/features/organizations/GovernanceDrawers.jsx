@@ -5,7 +5,6 @@
 // src/admin/features/organizations/GovernanceDrawers.jsx
 // Four super-admin governance drawers:
 //   GlobalSettingsDrawer, ExportBackupDrawer, MaintenanceDrawer, SystemHealthDrawer
-// Prototype: vera-premium-prototype.html lines 25671–26130
 
 import { useState, useEffect, useCallback } from "react";
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer } from "recharts";

@@ -2,8 +2,6 @@ import { describe, it, expect, vi } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { qaTest } from "@/test/qaTest";
 
-vi.mock("../../../assets/vera_logo_dark.png", () => ({ default: "logo-dark.png" }));
-vi.mock("../../../assets/vera_logo_white.png", () => ({ default: "logo-white.png" }));
 
 vi.mock("@/shared/ui/FbAlert", () => ({
   default: ({ children }) => <div data-testid="fb-alert">{children}</div>,

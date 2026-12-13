@@ -20,6 +20,7 @@ import {
   ValidationErrorResponseSchema,
   InternalErrorResponseSchema,
 } from "./schema.ts";
+import { defaultLogoUrl, qrCenterLogoUrl } from "../_shared/email-logo.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -98,7 +99,7 @@ function buildReminderEmail(params: {
 
   const logo = logoUrl
     ? `<img src="${escapeHtml(logoUrl)}" alt="VERA" width="120" style="display:block;border:0;" />`
-    : `<img src="https://vera-eval.app/vera_logo_dark.png" alt="VERA" width="120" style="display:block;border:0;" />`;
+    : `<img src="${escapeHtml(defaultLogoUrl())}" alt="VERA" width="120" style="display:block;border:0;" />`;
 
   const scopeBlock = `
     <table width="100%" cellpadding="0" cellspacing="0" border="0"
@@ -286,7 +287,7 @@ Deno.serve(async (req: Request) => {
   const evalUrl = tokenRow?.token_plain
     ? `${portalUrl}?eval=${encodeURIComponent(tokenRow.token_plain)}`
     : portalUrl;
-  const qrLogoUrl = "https://vera-eval.app/vera_logo_white.png";
+  const qrLogoUrl = qrCenterLogoUrl();
   const qrUrl = `https://quickchart.io/qr?text=${encodeURIComponent(evalUrl)}&size=220&ecLevel=H&dark=1e3a5f&light=ffffff&dotStyle=rounded&finderStyle=rounded&finderDotStyle=dot&centerImageUrl=${encodeURIComponent(qrLogoUrl)}&centerImageSizeRatio=0.46`;
 
   const html = buildReminderEmail({

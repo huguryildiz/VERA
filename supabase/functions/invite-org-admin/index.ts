@@ -23,6 +23,7 @@ import {
   ValidationErrorResponseSchema,
   InternalErrorResponseSchema,
 } from "./schema.ts";
+import { defaultLogoUrl } from "../_shared/email-logo.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -81,7 +82,7 @@ function buildInviteEmail(params: {
 
   const logo = logoUrl && logoUrl.trim() !== ""
     ? `<img src="${escapeHtml(logoUrl)}" alt="VERA" width="160" style="display:block; margin:0 auto; height:auto;" />`
-    : `<img src="https://vera-eval.app/vera_logo_dark.png" alt="VERA" width="120" style="display:block; border:0;" />`;
+    : `<img src="${escapeHtml(defaultLogoUrl())}" alt="VERA" width="120" style="display:block; border:0;" />`;
 
   const scopeCard = hasOrg ? `
     <table width="100%" cellpadding="0" cellspacing="0" border="0" style="background:rgba(108,71,255,0.08); border:1px solid rgba(108,71,255,0.25); border-radius:12px; margin:4px 0 8px;">

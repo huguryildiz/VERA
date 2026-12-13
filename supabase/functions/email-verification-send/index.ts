@@ -4,6 +4,7 @@ import {
   InternalErrorResponseSchema,
 } from "./schema.ts";
 import { writeEdgeAuditLog } from "../_shared/audit-log.ts";
+import { defaultLogoUrl } from "../_shared/email-logo.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -65,7 +66,7 @@ function buildHtmlTemplate(params: {
 }): string {
   const logo = params.logoUrl
     ? `<img src="${escapeHtml(params.logoUrl)}" alt="VERA" width="160" style="display:block; margin:0 auto; height:auto;" />`
-    : `<img src="https://vera-eval.app/vera_logo_dark.png" alt="VERA" width="120" style="display:block; border:0;" />`;
+    : `<img src="${escapeHtml(defaultLogoUrl())}" alt="VERA" width="120" style="display:block; border:0;" />`;
 
   return `<!DOCTYPE html>
 <html lang="en">

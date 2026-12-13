@@ -13,6 +13,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getSuperAdminEmails } from "../_shared/super-admin-cc.ts";
 import { writeEdgeAuditLog } from "../_shared/audit-log.ts";
 import { RequestPayloadSchema } from "./schema.ts";
+import { defaultLogoUrl } from "../_shared/email-logo.ts";
 
 interface NotificationPayload {
   type: "request_submitted" | "request_resolved";
@@ -125,7 +126,7 @@ function buildHtmlTemplate(params: {
     <tr><td align="center">
       <table width="600" cellpadding="0" cellspacing="0" border="0" style="max-width:600px; width:100%; background:linear-gradient(160deg,#1a1a2e 0%,#16213e 60%,#0f3460 100%); border-radius:16px; overflow:hidden; box-shadow:0 8px 40px rgba(0,0,0,0.5);">
         <tr><td style="background:${band}; height:4px; font-size:0; line-height:0;">&nbsp;</td></tr>
-        <tr><td align="center" style="padding:40px 40px 20px;"><img src="https://vera-eval.app/vera_logo_dark.png" alt="VERA" width="120" style="display:block; border:0;" /></td></tr>
+        <tr><td align="center" style="padding:40px 40px 20px;"><img src="${escapeHtml(defaultLogoUrl())}" alt="VERA" width="120" style="display:block; border:0;" /></td></tr>
         <tr><td align="center" style="padding:8px 48px 12px;"><h1 style="margin:0; font-size:25px; font-weight:700; color:#ffffff; letter-spacing:-0.5px;">${escapeHtml(params.title)}</h1></td></tr>
         <tr><td align="center" style="padding:0 48px 20px;"><p style="margin:0; font-size:15px; line-height:1.7; color:#a0aec0;">${escapeHtml(params.intro)}</p></td></tr>
         ${rowsHtml}

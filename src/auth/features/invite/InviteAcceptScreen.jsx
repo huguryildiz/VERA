@@ -11,8 +11,8 @@ import { supabase } from "@/shared/api";
 import FbAlert from "@/shared/ui/FbAlert";
 import useShakeOnError from "@/shared/hooks/useShakeOnError";
 import { useTheme } from "@/shared/theme/ThemeProvider";
-import veraLogoDark from "@/assets/vera_logo_dark.png";
-import veraLogoWhite from "@/assets/vera_logo_white.png";
+const veraLogoDark = "/vera_logo_dark.png";
+const veraLogoWhite = "/vera_logo_white.png";
 import {
   isStrongPassword,
   evaluatePassword,

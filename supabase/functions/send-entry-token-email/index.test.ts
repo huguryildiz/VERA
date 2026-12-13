@@ -6,6 +6,7 @@ import {
   setDefaultEnv,
   stubFetch,
 } from "../_test/harness.ts";
+import { assertStorageLogos } from "../_test/email-logo.ts";
 import { resetMockConfig, setMockConfig } from "../_test/mock-supabase.ts";
 import {
   SuccessResponseSchema,
@@ -91,6 +92,7 @@ Deno.test("send-entry-token-email — Resend success, tokenUrl in text payload",
     assertEquals(typeof body.sent, "boolean");
     assert(fetchCalls.length >= 1, "expected Resend fetch");
     assertEquals(fetchCalls[0].url, "https://api.resend.com/emails");
+    assertStorageLogos(fetchCalls[0].body, { qr: true });
     // PII assertion: tokenUrl must appear in the text field of the Resend payload
     const parsed = JSON.parse(fetchCalls[0].body) as { text?: string };
     assert(parsed.text?.includes(TOKEN_URL), "expected tokenUrl in Resend text payload");
