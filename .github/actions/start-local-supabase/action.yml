@@ -1,7 +1,7 @@
 name: Start local Supabase
 description: >
   Installs the Supabase CLI, starts a fully-isolated local Supabase stack,
-  applies migrations 001-009, and seeds the E2E fixture data.
+  applies migrations 001-010, and seeds the E2E fixture data.
   Each CI job that uses this action gets its own ephemeral database — no shared
   state with other parallel jobs.
 
@@ -61,7 +61,7 @@ runs:
         echo "anon_key=$ANON_KEY"            >> $GITHUB_OUTPUT
         echo "service_role_key=$SERVICE_KEY" >> $GITHUB_OUTPUT
 
-    - name: Apply migrations (001-009)
+    - name: Apply migrations (001-010)
       shell: bash
       run: |
         DB="postgresql://postgres:postgres@127.0.0.1:54322/postgres"

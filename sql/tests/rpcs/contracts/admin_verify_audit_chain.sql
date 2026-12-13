@@ -11,17 +11,15 @@
 -- system; if a developer changes the return shape from array-of-broken-links
 -- to something else, the admin UI's "chain intact" signal breaks silently.
 --
--- The RPC lives in migration 009 (`009_audit.sql`); CI caps at 007 and on
--- vanilla PGDG Postgres `pg_cron`/`pg_net` are unavailable. The test detects
--- the missing function via information_schema and emits 6 SKIPped tests
--- instead of failing. On vera-prod / vera-demo (where 009 is applied) the
--- assertions execute normally.
+-- The RPC lives in migration 009 (`009_audit.sql`). CI applies 001 → 010, so
+-- the assertions run there. If 009 has not been applied, the test detects the
+-- missing function via pg_proc and emits 7 SKIPped tests instead of failing.
 --
 -- See audit §6 + §9 P0 #4.
 
 BEGIN;
 SET LOCAL search_path = tap, public, extensions;
-SELECT plan(6);
+SELECT plan(7);
 
 -- Detect whether the RPC has been migrated. Persist the boolean in a temp
 -- table so every assertion below can gate on it without psql meta-commands
@@ -36,8 +34,8 @@ SELECT EXISTS (
 
 GRANT SELECT ON _ctx TO authenticated, anon, service_role;
 
--- When the RPC is missing, emit 6 SKIPped pgTAP results once and stop.
-SELECT skip('migration 009 not applied — rpc_admin_verify_audit_chain missing', 6)
+-- When the RPC is missing, emit 7 SKIPped pgTAP results once and stop.
+SELECT skip('migration 009 not applied — rpc_admin_verify_audit_chain missing', 7)
 FROM _ctx WHERE NOT rpc_exists;
 
 -- Seed only if we are going to exercise the RPC.
@@ -99,6 +97,16 @@ SELECT isnt(
 ) FROM _ctx WHERE rpc_exists;
 
 SELECT pgtap_test.become_reset() FROM _ctx WHERE rpc_exists;
+
+-- ────────── 6. internal verifier is not client-callable ──────────
+-- _audit_verify_chain_internal is SECURITY DEFINER with no auth guard and
+-- returns every tenant's broken links; only service_role may execute it.
+SELECT ok(
+  NOT has_function_privilege('anon', 'public._audit_verify_chain_internal(uuid)', 'EXECUTE')
+  AND NOT has_function_privilege('authenticated', 'public._audit_verify_chain_internal(uuid)', 'EXECUTE')
+  AND has_function_privilege('service_role', 'public._audit_verify_chain_internal(uuid)', 'EXECUTE'),
+  '_audit_verify_chain_internal executable by service_role only'
+) FROM _ctx WHERE rpc_exists;
 
 SELECT COALESCE(
   NULLIF((SELECT string_agg(t, E'\n') FROM finish() AS t), ''),

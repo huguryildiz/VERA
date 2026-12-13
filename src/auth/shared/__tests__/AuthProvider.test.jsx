@@ -250,4 +250,39 @@ describe("AuthProvider", () => {
       vi.useRealTimers();
     }
   });
+
+  qaTest("auth.provider.07", async () => {
+    vi.useFakeTimers();
+    try {
+      const { getSession } = await import("@/shared/api");
+      const mockSession = {
+        user: { id: "u-late", email: "late@example.com", new_email: null, user_metadata: {} },
+        access_token: "tok",
+        expires_at: Date.now() / 1000 + 3600,
+      };
+      let authCb = null;
+      mockOnAuthStateChange.mockImplementation((cb) => {
+        authCb = cb;
+        return { data: { subscription: { unsubscribe: vi.fn() } } };
+      });
+      // Page opens signed out: initial bootstrap finishes with no session.
+      mockGetSession.mockResolvedValue({ data: { session: null } });
+      // The later sign-in's memberships fetch never settles (stalled database).
+      getSession.mockImplementation(() => new Promise(() => {}));
+
+      renderProvider();
+      await act(async () => { await vi.advanceTimersByTimeAsync(50); });
+      expect(screen.getByTestId("loading").textContent).toBe("false");
+
+      // User signs in after the initial load; bootstrap hangs.
+      await act(async () => { authCb("SIGNED_IN", mockSession); await vi.advanceTimersByTimeAsync(50); });
+      expect(screen.getByTestId("loading").textContent).toBe("true");
+
+      // The safety net re-arms for this sign-in and releases loading at 4 s.
+      await act(async () => { await vi.advanceTimersByTimeAsync(4100); });
+      expect(screen.getByTestId("loading").textContent).toBe("false");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });

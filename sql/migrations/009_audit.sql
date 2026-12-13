@@ -397,7 +397,10 @@ BEGIN
 END;
 $$;
 
--- service_role only — UI must go through rpc_admin_verify_audit_chain
+-- service_role only — UI must go through rpc_admin_verify_audit_chain.
+-- Functions are executable by PUBLIC by default, so revoke explicitly: this
+-- SECURITY DEFINER helper has no auth guard and returns every tenant's breaks.
+REVOKE EXECUTE ON FUNCTION public._audit_verify_chain_internal(UUID) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public._audit_verify_chain_internal(UUID) TO service_role;
 
 -- -----------------------------------------------------------------------------

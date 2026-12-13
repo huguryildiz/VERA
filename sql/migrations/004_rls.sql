@@ -775,9 +775,10 @@ CREATE POLICY "no_delete_audit_logs" ON audit_logs
 ALTER TABLE audit_chain_known_breaks ENABLE ROW LEVEL SECURITY;
 -- No policies: anon and authenticated have no access at all.
 REVOKE ALL ON audit_chain_known_breaks FROM PUBLIC, anon, authenticated;
--- service_role bypasses RLS and got ALL via the blanket grant in 002; strip
--- write rights so no Edge Function can allow-list a new break.
-REVOKE INSERT, UPDATE, DELETE, TRUNCATE ON audit_chain_known_breaks FROM service_role;
+-- service_role bypasses RLS; leave it SELECT only (no write, TRIGGER or
+-- REFERENCES) so no Edge Function can allow-list a new break.
+REVOKE ALL ON audit_chain_known_breaks FROM service_role;
+GRANT SELECT ON audit_chain_known_breaks TO service_role;
 
 -- =============================================================================
 -- MAINTENANCE_MODE (super_admin write, public read)

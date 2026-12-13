@@ -257,7 +257,7 @@ projects* in CI, not via parallel forks against one project.
 
 A dedicated **`vera-test` Supabase project**, distinct from `vera-prod`
 and `vera-demo`. It is reset to a known state by applying migrations
-`001` → `009` plus a slim seed that:
+`001` → `010` plus a slim seed that:
 
 - creates two tenant orgs (`tenant-a`, `tenant-b`),
 - one super-admin, one admin per tenant, two jurors per tenant,
@@ -686,7 +686,7 @@ E2E uses a **dedicated `vera-e2e` Supabase project** (or the existing
 `vera-demo` if cost is the constraint, with a clear "do not hand-edit"
 policy). The project is reset to a known state by:
 
-1. Applying migrations `001`→`009`.
+1. Applying migrations `001`→`010`.
 2. Running `sql/seeds/e2e_seed.sql` — distinct from
    `integration_seed.sql` because E2E needs UI-realistic volumes (10+
    projects, 5+ jurors per tenant) to exercise pagination, scrolling,

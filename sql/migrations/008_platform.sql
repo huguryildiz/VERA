@@ -726,8 +726,12 @@ BEGIN
 END;
 $$;
 
-GRANT EXECUTE ON FUNCTION public.rpc_admin_write_audit_log(TEXT, TEXT, UUID, JSONB, UUID)
-  TO authenticated;
+-- Internal helper only: it has no auth guard and accepts any action and any
+-- organization, so it must not be callable by clients. The SECURITY DEFINER
+-- backup RPCs below call it as the function owner. Clients write audit events
+-- through rpc_admin_write_audit_event, which checks membership.
+REVOKE EXECUTE ON FUNCTION public.rpc_admin_write_audit_log(TEXT, TEXT, UUID, JSONB, UUID)
+  FROM PUBLIC, anon, authenticated;
 
 -- ═══════════════════════════════════════════════════════════════════════════════
 -- G) BACKUP RPCs (FINAL STATE: 040 — _assert_org_admin fix)

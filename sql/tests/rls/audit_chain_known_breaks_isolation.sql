@@ -8,8 +8,8 @@
 --   1. Anon or authenticated users listing which chain breaks are allow-listed.
 --   2. Any authenticated user adding an entry, which would hide a real
 --      tamper event from chain verification.
---   3. service_role (Edge Functions) adding an entry: it bypasses RLS and
---      gets ALL via the blanket grant, so write rights are revoked explicitly.
+--   3. service_role (Edge Functions) adding an entry: it bypasses RLS, so it
+--      is left with SELECT only.
 --
 -- Expected behavior: every direct SQL access by anon or authenticated throws
 --   SQLSTATE 42501 (permission denied for table audit_chain_known_breaks).
@@ -55,8 +55,10 @@ SELECT ok(
   AND NOT has_table_privilege('service_role', 'audit_chain_known_breaks', 'INSERT')
   AND NOT has_table_privilege('service_role', 'audit_chain_known_breaks', 'UPDATE')
   AND NOT has_table_privilege('service_role', 'audit_chain_known_breaks', 'DELETE')
-  AND NOT has_table_privilege('service_role', 'audit_chain_known_breaks', 'TRUNCATE'),
-  'service_role can read but not write audit_chain_known_breaks'
+  AND NOT has_table_privilege('service_role', 'audit_chain_known_breaks', 'TRUNCATE')
+  AND NOT has_table_privilege('service_role', 'audit_chain_known_breaks', 'TRIGGER')
+  AND NOT has_table_privilege('service_role', 'audit_chain_known_breaks', 'REFERENCES'),
+  'service_role holds SELECT only on audit_chain_known_breaks'
 );
 
 SELECT pgtap_test.become_reset();

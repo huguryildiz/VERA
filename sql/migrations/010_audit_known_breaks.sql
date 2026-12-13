@@ -13,10 +13,14 @@
 --   * every row without such a gap in the same window verifies with the
 --     current formula, so the hash format did not change;
 --   * the profiles created by the 17 broken profiles.insert rows no longer exist.
--- Conclusion: their chain predecessors were deleted after being chained,
--- most likely together with since-deleted test accounts. The exact deletion
--- path is not recorded. The 21 rows themselves are kept unchanged: no hash is
--- recomputed.
+-- Observed fact: each row was hashed against a predecessor that is not
+-- present today. The cause is NOT proven. The working hypothesis is that the
+-- predecessor rows were deleted later, e.g. during test-account cleanup; no
+-- deletion is recorded and Postgres logs from April are gone. (A rolled-back
+-- insert cannot explain it: Postgres never exposes uncommitted rows, so no
+-- row can be chained to one. The pre-May 2026 trigger race only let writers
+-- share the same committed predecessor, which still exists.)
+-- The 21 rows themselves are kept unchanged: no hash is recomputed.
 --
 -- Effect: _audit_verify_chain_internal stops reporting these 21 rows as long
 -- as both their stored hash and the hash it recomputes for them are unchanged
@@ -58,7 +62,7 @@ WITH candidates (audit_log_id, stored_hash, expected_hash) AS (
 recorded AS (
   INSERT INTO audit_chain_known_breaks (audit_log_id, stored_hash, expected_hash, reason)
   SELECT c.audit_log_id, c.stored_hash, c.expected_hash,
-         'Chain predecessor no longer exists (chain_seq gap before this row); likely removed during test-account cleanup, April 2026. Exact deletion path not recorded. Row kept unchanged.'
+         'Chain predecessor not present (chain_seq gap before this row), April 2026. Cause not proven; working hypothesis: predecessor rows deleted later (e.g. test-account cleanup), deletion not recorded. Row kept unchanged.'
   FROM candidates c
   JOIN audit_logs a ON a.id = c.audit_log_id AND a.row_hash = c.stored_hash
   ON CONFLICT (audit_log_id) DO NOTHING
@@ -71,7 +75,29 @@ SELECT NULL, NULL, 'security.chain.known_break_recorded', 'audit_chain_known_bre
        jsonb_build_object(
          'recorded_count', count(*),
          'audit_log_ids',  jsonb_agg(audit_log_id ORDER BY audit_log_id),
-         'reason',         'Each row is the first surviving row after a chain_seq gap; its chain predecessor no longer exists. Likely cause: test-account cleanup, April 2026; exact deletion path not recorded. Rows kept unchanged; no hash recomputed.'
+         'reason',         'Each row is the first surviving row after a chain_seq gap; its chain predecessor is not present. Cause not proven; working hypothesis: predecessor rows deleted later (e.g. test-account cleanup), deletion not recorded. Rows kept unchanged; no hash recomputed.'
        )
 FROM recorded
+HAVING count(*) > 0;
+
+-- Reason-text correction. Entries recorded before the wording was settled
+-- carry an earlier reason that stated the cause too firmly. Rewrite only those
+-- entries and log the correction; the original audit event stays untouched.
+-- No-op on a fresh database, on vera-demo, and once already corrected.
+WITH corrected AS (
+  UPDATE audit_chain_known_breaks
+  SET reason = 'Chain predecessor not present (chain_seq gap before this row), April 2026. Cause not proven; working hypothesis: predecessor rows deleted later (e.g. test-account cleanup), deletion not recorded. Row kept unchanged.'
+  WHERE reason IS DISTINCT FROM 'Chain predecessor not present (chain_seq gap before this row), April 2026. Cause not proven; working hypothesis: predecessor rows deleted later (e.g. test-account cleanup), deletion not recorded. Row kept unchanged.'
+  RETURNING audit_log_id
+)
+INSERT INTO audit_logs (organization_id, user_id, action, resource_type, category, severity, actor_type, actor_name, details)
+SELECT NULL, NULL, 'security.chain.known_break_reason_corrected', 'audit_chain_known_breaks',
+       'security', 'high', 'system', 'migration 010_audit_known_breaks',
+       jsonb_build_object(
+         'corrected_count', count(*),
+         'audit_log_ids',   jsonb_agg(audit_log_id ORDER BY audit_log_id),
+         'new_reason',      'Chain predecessor not present (chain_seq gap before this row), April 2026. Cause not proven; working hypothesis: predecessor rows deleted later (e.g. test-account cleanup), deletion not recorded. Row kept unchanged.',
+         'note',            'Earlier reason text stated the cause too firmly or named a mechanism that cannot occur; cause remains not proven.'
+       )
+FROM corrected
 HAVING count(*) > 0;

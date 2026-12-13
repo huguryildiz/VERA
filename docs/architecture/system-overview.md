@@ -269,7 +269,7 @@ Never hardcode criterion IDs or max scores in components — always import from
 ## Database Migration Policy
 
 Snapshot-based (final state, not historical patches). Migration files in
-`sql/migrations/` numbered `000`–`009`. Every migration runs on both vera-prod
+`sql/migrations/` numbered `000`–`010`. Every migration runs on both vera-prod
 and vera-demo in the same step. See `sql/README.md` for the full policy.
 
 ---

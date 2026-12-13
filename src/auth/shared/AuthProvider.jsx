@@ -407,29 +407,23 @@ export default function AuthProvider({ children }) {
     bootstrapInFlightRef.current = null;
   }, [fetchMemberships]);
 
+  // Safety net: never keep the app blocked behind auth loading forever. Armed
+  // every time loading turns on (initial load and every later sign-in), so a
+  // stalled bootstrap is released after 4 s whichever path started it.
+  useEffect(() => {
+    if (!loading) return undefined;
+    const t = setTimeout(() => {
+      if (mountedRef.current) setLoading(false);
+    }, 4000);
+    return () => clearTimeout(t);
+  }, [loading]);
+
   useEffect(() => {
     mountedRef.current = true;
-    let bootstrapped = false;
-
-    // Safety net: never keep app blocked behind auth loading forever.
-    const bootstrapTimeout = setTimeout(() => {
-      if (!mountedRef.current || bootstrapped) return;
-      setLoading(false);
-    }, 4000);
-
-    const finishBootstrap = () => {
-      // A duplicate event that collapsed into an in-flight bootstrap is not the
-      // end of bootstrap; keep the safety net armed until the real one settles.
-      if (bootstrapInFlightRef.current) return;
-      bootstrapped = true;
-      clearTimeout(bootstrapTimeout);
-    };
 
     // Subscribe first so auth events are not missed while initial session loads.
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, newSession) => {
-      handleAuthChange(event, newSession).finally(() => {
-        finishBootstrap();
-      });
+      handleAuthChange(event, newSession);
     });
 
     // Get initial session
@@ -444,15 +438,10 @@ export default function AuthProvider({ children }) {
         }
         console.error("Initial session fetch failed:", error);
         return handleAuthChange("INITIAL_SESSION", null);
-      })
-      .finally(() => {
-        if (!mountedRef.current) return;
-        finishBootstrap();
       });
 
     return () => {
       mountedRef.current = false;
-      clearTimeout(bootstrapTimeout);
       subscription.unsubscribe();
     };
   }, [handleAuthChange]);

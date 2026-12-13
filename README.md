@@ -173,7 +173,7 @@ src/
 ├── router.jsx          React Router v6 tree
 └── main.jsx            App entry
 
-sql/migrations/         Sequential schema migrations (000–009)
+sql/migrations/         Sequential schema migrations (000–010)
 supabase/functions/     Deno Edge Functions
 e2e/                    Playwright specs + helpers + page objects
 docs/                   Architecture, deployment, decisions, walkthroughs

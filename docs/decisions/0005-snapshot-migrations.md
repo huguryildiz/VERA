@@ -44,7 +44,7 @@ When the schema changes:
    it.
 3. **Apply to both environments simultaneously.** Every change runs on
    `vera-prod` and `vera-demo` in the same step via the Supabase MCP server.
-4. **Test from zero.** After any migration change, applying `000→009` to a
+4. **Test from zero.** After any migration change, applying `000→010` to a
    fresh database must produce the intended schema.
 
 A new migration file is created **only** when (a) a wholly new subsystem is

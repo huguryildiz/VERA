@@ -111,7 +111,7 @@ it; jury writes go through `rpc_jury_upsert_score`.
 
 ```text
 sql/
-├── migrations/                       ← Active schema — apply 000–009 in order on a fresh DB
+├── migrations/                       ← Active schema — apply 000–010 in order on a fresh DB
 │   ├── 000_dev_teardown.sql          ← Full teardown — DEV/TEST ONLY; never run on live prod
 │   ├── 001_extensions.sql            ← Extensions: uuid-ossp, pgcrypto, pgtap (schema `tap`)
 │   ├── 002_tables.sql                ← All tables, ENUMs, views, indexes (final state)
@@ -151,7 +151,7 @@ sql/
 | 007 | `007_identity.sql` | `admin_user_sessions` table + RLS; invite-flow RPCs (`rpc_org_admin_cancel_invite`, `rpc_accept_invite`); `rpc_admin_revoke_admin_session` (audited) |
 | 008 | `008_platform.sql` | `platform_settings` + `platform_backups` tables; maintenance, metrics, backup CRUD RPCs; auto-backup + maintenance-countdown + `keepalive-warm` cron jobs (the last one runs `rpc_keepalive_warm()` every 10 min to keep bootstrap-relevant query plans + buffer pages hot, cutting `rpc_admin_bootstrap` cold-start from ~6 s to ~200 ms); seeds platform frameworks (MÜDEK v3.1, ABET 2026–2027). **Auto-backup post-deploy:** the `auto-backup-daily` cron reads `vault.decrypted_secrets` for `supabase_url` and `auto_backup_secret`, and the edge function authenticates by matching that secret against the `AUTO_BACKUP_SECRET` env var. After applying 008 to a fresh project, seed both vault entries (`vault.create_secret(...)`) and run `supabase secrets set --project-ref <ref> AUTO_BACKUP_SECRET=<same-value>`. Also confirm `service_role` has `GRANT ALL ON ALL TABLES IN SCHEMA public` — the cron path runs as service role and 002's grants must include it (older snapshots that pre-date this rule still need a one-shot `GRANT ALL ON ALL TABLES IN SCHEMA public TO service_role`). |
 | 009 | `009_audit.sql` | Idempotent backfills (periodName for 16 period-bound actions + projects.* trigger rows, taxonomy); `rpc_write_auth_failure_event` (anon-callable, rate-limited); hash-chain trigger + `_audit_verify_chain_internal` (skips a mismatch only when `audit_chain_known_breaks` holds the same row id, stored hash and recomputed hash) + `rpc_admin_verify_audit_chain`; anomaly-sweep cron; atomic mutation RPCs — `rpc_admin_set_period_lock` rejects unlock from org admins when scores exist (super-admin bypass); period, framework, org, token, juror edit-mode. Period-config write RPCs (`rpc_admin_save_period_criteria`, `rpc_admin_reorder_period_criteria`, `rpc_admin_create/update/delete_period_outcome`, `rpc_admin_upsert/delete_period_criterion_outcome_map`) call `_assert_period_unlocked()` and write `periodName` + `period_name` into audit details |
-| 010 | `010_audit_known_breaks.sql` | One-time data migration. Records 21 investigated vera-prod hash-chain breaks (organization-less chain, 2026-04-20/21: each row's chain predecessor no longer exists) in `audit_chain_known_breaks`, then writes one `security.chain.known_break_recorded` audit row. Inserts only where the audit row exists with the same stored hash, so it does nothing on vera-demo or a fresh DB. The broken rows themselves are not modified |
+| 010 | `010_audit_known_breaks.sql` | One-time data migration. Records 21 investigated vera-prod hash-chain breaks (organization-less chain, 2026-04-20/21: each row's chain predecessor is not present; cause not proven) in `audit_chain_known_breaks`, then writes one `security.chain.known_break_recorded` audit row. Inserts only where the audit row exists with the same stored hash, so it does nothing on vera-demo or a fresh DB. The broken rows themselves are not modified |
 
 > **archive/** contains old incremental patch files for reference only.
 > Never apply them to a fresh database — use the active files above instead.
@@ -272,7 +272,7 @@ Single-row configuration table seeded inline in `002_tables.sql`.
 | `rpc_entry_token_revoke(token_id)` | Revoke entry token; write audit event |
 | `rpc_get_period_impact(period_id)` | Return before/after score metrics for impact analytics |
 | `rpc_admin_revoke_admin_session(session_id)` | Revoke device session (audited); own sessions or super-admin for others |
-| `rpc_admin_write_audit_event(action, resource_type, resource_id, details, category, severity)` | Explicit admin-initiated audit write |
+| `rpc_admin_write_audit_event(p_event jsonb)` | Explicit admin-initiated audit write. Caller must belong to the event's organization; organization-less events are super-admin only; `security.*` actions are rejected (`reserved_action`) because only server code may write them |
 | `rpc_admin_verify_audit_chain(org_id)` | Verify hash-chain integrity; returns broken-link JSONB array or `[]` |
 | `rpc_admin_set_period_lock(period_id, locked)` | Lock/unlock evaluation period; write audit event |
 | `rpc_admin_period_summary(period_id, only_finalized=true)` | Returns one row of period-wide reference values (`total_max`, `total_projects`, `ranked_count`, `total_jurors`, `finalized_jurors`, `avg_total_pct`, `avg_juror_pct`). Filter: when `only_finalized=true`, includes only sheets from jurors whose `juror_period_auth.final_submitted_at IS NOT NULL`; when `false`, falls back to `score_sheets.status='submitted'` for live-monitoring views. |
@@ -309,9 +309,9 @@ Single-row configuration table seeded inline in `002_tables.sql`.
 | Function | Purpose |
 |----------|---------|
 | `rpc_write_auth_failure_event(email, method)` | **Anon-callable** — log failed admin login; rate-limited 20/5 min per email; severity escalates with repeated failures |
-| `rpc_admin_write_audit_log(action, resource_type, resource_id, details, org_id)` | Low-level audit write called by Edge Functions and internal tooling; writes directly to `audit_logs` via service role |
+| `rpc_admin_write_audit_log(action, resource_type, resource_id, details, org_id)` | Low-level audit write with no auth guard, called only by SECURITY DEFINER backup RPCs. Not client-callable: EXECUTE revoked from PUBLIC, anon and authenticated |
 | `_audit_write(org_id, action, resource_type, resource_id, category, severity, details)` | Internal SECURITY DEFINER audit helper; all audit RPCs call this |
-| `_audit_verify_chain_internal(org_id)` | Service-role-only chain verification helper (used by anomaly sweep cron) |
+| `_audit_verify_chain_internal(org_id)` | Chain verification helper used by the anomaly sweep. EXECUTE granted to `service_role` only and revoked from PUBLIC, anon and authenticated |
 | `_assert_tenant_owner(p_org_id)` | Internal SECURITY DEFINER helper; raises exception if caller is not the organization owner or super-admin |
 | `_assert_can_invite(p_org_id)` | Internal SECURITY DEFINER helper; raises exception if caller is not the organization owner or a delegated-admin (when `admins_can_invite = true`) |
 
@@ -427,7 +427,7 @@ APIs & Services → Credentials → OAuth 2.0 Client IDs
 # WARNING: 000_dev_teardown drops everything — never run on live prod
 psql "$DATABASE_URL" -f sql/migrations/000_dev_teardown.sql
 
-# Apply migrations in order (001 → 009; 006 is split into 006a/006b — glob preserves order)
+# Apply migrations in order (001 → 010; 006 is split into 006a/006b — glob preserves order)
 for f in sql/migrations/[0-9][0-9][0-9]*_*.sql; do
   [[ "$f" == *"000_dev_teardown"* ]] && continue
   psql "$DATABASE_URL" -f "$f"
@@ -437,7 +437,7 @@ done
 ### Supabase Dashboard
 
 1. Open SQL Editor → New query
-2. Paste each migration file in order (`001` → `009`, with `006a` before `006b`) → Run
+2. Paste each migration file in order (`001` → `010`, with `006a` before `006b`) → Run
 3. Optionally apply the seed for dev/demo
 
 ### Seed data (dev only)

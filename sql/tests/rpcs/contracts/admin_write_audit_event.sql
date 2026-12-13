@@ -4,13 +4,15 @@
 --   * Signature: (p_event jsonb) returning jsonb
 --   * Unauthenticated caller        → { ok: false, error_code: 'unauthenticated' }
 --   * Org-id mismatch (caller ≠ org) → { ok: false, error_code: 'unauthorized' }
+--   * security.* action from a client  → { ok: false, error_code: 'reserved_action' }
+--   * No org from a non-super-admin    → { ok: false, error_code: 'unauthorized' }
 --   * Success                       → { ok: true }
 --
 -- See docs/qa/vera-test-audit-report.md P0-B4.
 
 BEGIN;
 SET LOCAL search_path = tap, public, extensions;
-SELECT plan(9);
+SELECT plan(11);
 
 SELECT pgtap_test.seed_two_orgs();
 SELECT pgtap_test.seed_periods();
@@ -72,6 +74,27 @@ SELECT is(
    )->>'ok'),
   'false',
   'cross-org call → ok=false'
+);
+
+-- ────────── 3b. reserved security.* action → rejected ──────────
+SELECT is(
+  (SELECT rpc_admin_write_audit_event(
+     jsonb_build_object(
+       'action',         'security.chain.broken',
+       'organizationId', '11110000-0000-4000-8000-000000000001'
+     )
+   )->>'error_code'),
+  'reserved_action',
+  'client cannot forge a security.* event, even for own org'
+);
+
+-- ────────── 3c. platform-level (no org) event from tenant admin → rejected ──────────
+SELECT is(
+  (SELECT rpc_admin_write_audit_event(
+     jsonb_build_object('action', 'admin.login')
+   )->>'error_code'),
+  'unauthorized',
+  'tenant admin cannot write an organization-less event'
 );
 
 -- ────────── 4. own-org success → ok=true ──────────

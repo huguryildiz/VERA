@@ -680,6 +680,20 @@ BEGIN
     ELSE NULL
   END;
 
+  -- security.* events are written only by server-side code (triggers, the
+  -- anomaly sweep, Edge Functions); a client must not be able to forge them.
+  IF v_action IS NULL OR v_action LIKE 'security.%' THEN
+    RETURN jsonb_build_object('ok', false, 'error_code', 'reserved_action');
+  END IF;
+
+  -- Platform-level events (no organization) are super-admin only
+  IF v_org_id IS NULL AND NOT EXISTS (
+    SELECT 1 FROM memberships
+    WHERE user_id = auth.uid() AND organization_id IS NULL
+  ) THEN
+    RETURN jsonb_build_object('ok', false, 'error_code', 'unauthorized');
+  END IF;
+
   -- Verify caller belongs to that org (or is super-admin)
   IF v_org_id IS NOT NULL THEN
     IF NOT EXISTS (

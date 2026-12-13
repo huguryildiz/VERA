@@ -3,9 +3,10 @@
 -- Pins the public contract documented in 008_platform.sql:
 --   * Signature: (p_action text, p_resource_type text, p_resource_id uuid,
 --                 p_details jsonb, p_organization_id uuid) returning void
---   * No internal auth guard — security enforced by GRANT TO authenticated.
---   * Authenticated call without explicit org → resolves org from membership.
---   * Authenticated call inserts a row into audit_logs.
+--   * No internal auth guard, so it is not callable by clients: EXECUTE is
+--     revoked from PUBLIC, anon and authenticated. Only SECURITY DEFINER
+--     backup RPCs call it, as the function owner.
+--   * Owner call inserts a row into audit_logs.
 --
 -- See docs/qa/vera-test-audit-report.md P0-B4.
 
@@ -30,21 +31,26 @@ SELECT function_returns(
   'returns void'
 );
 
--- ────────── 2. authenticated admin call succeeds ──────────
+-- ────────── 2. authenticated client call is refused ──────────
+-- Admin A must not write arbitrary actions into any organization's log.
 SELECT pgtap_test.become_a();
 
-SELECT lives_ok(
+SELECT throws_ok(
   $c$SELECT rpc_admin_write_audit_log(
-       'period.update',
+       'security.chain.broken',
        'periods',
        'cccc0000-0000-4000-8000-000000000001'::uuid,
        '{"test": true}'::jsonb,
-       '11110000-0000-4000-8000-000000000001'::uuid
+       '22220000-0000-4000-8000-000000000002'::uuid
      )$c$,
-  'org_admin call does not raise'
+  '42501',
+  NULL,
+  'authenticated client cannot call rpc_admin_write_audit_log'
 );
 
--- ────────── 3. row written to audit_logs ──────────
+SELECT pgtap_test.become_reset();
+
+-- ────────── 3. owner (internal) call writes a row ──────────
 -- Count audit_logs rows before call and verify it increases.
 CREATE TEMP TABLE _audit_before ON COMMIT DROP AS
   SELECT count(*) AS n FROM audit_logs;
@@ -72,7 +78,6 @@ SELECT ok(
   'written row has correct action and resource_type'
 );
 
-SELECT pgtap_test.become_reset();
 SELECT COALESCE(
   NULLIF((SELECT string_agg(t, E'\n') FROM finish() AS t), ''),
   'ALL TESTS PASSED'

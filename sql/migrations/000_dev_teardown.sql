@@ -12,7 +12,7 @@
 --  !! NEVER RUN ON vera-prod OR ANY PRODUCTION-FACING PROJECT !!
 --
 --  This script drops ALL VERA tables, functions, and types. It is intended
---  solely for dev/demo environment resets — e.g., before applying 001 → 009
+--  solely for dev/demo environment resets — e.g., before applying 001 → 010
 --  from scratch on a local or staging Supabase instance.
 --
 --  Dynamic approach: drops everything user-created in the public schema
@@ -21,7 +21,7 @@
 --  excluded via pg_depend.deptype = 'e'.
 --
 --  Safe to re-run: all DROP statements use IF EXISTS / exception handling.
---  After this, apply migrations in order: 001_extensions → 009_audit.
+--  After this, apply migrations in order: 001_extensions → 010_audit_known_breaks.
 -- =============================================================================
 
 BEGIN;

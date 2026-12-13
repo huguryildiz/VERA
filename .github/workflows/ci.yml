@@ -103,8 +103,8 @@ jobs:
     timeout-minutes: 15
     # Bootstrap is stable: auth schema shim, roles, supabase_realtime
     # publication, and all Supabase-managed dependencies are reproduced in
-    # the "Create test role + db + auth shim" step below. Migrations are
-    # capped at 007 (008/009 require pg_cron/pg_net, not on PGDG vanilla).
+    # the "Create test role + db + auth shim" step below. Migrations 001-010
+    # all run; 008/009 skip their pg_cron/pg_net parts on PGDG vanilla.
     # Hard-fail — migration failures now block PRs.
 
     env:

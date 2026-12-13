@@ -77,7 +77,7 @@ Events emitted by stored procedures (migrations 008/009):
 
 ### Frontend-Instrumented Events
 Events emitted from UI code:
-- Uses `rpc_admin_write_audit_log` generic RPC
+- Uses `rpc_admin_write_audit_event`, which checks organization membership and rejects `security.*` actions
 - Captured via `writeAuditLog()` helper in `src/shared/api/admin/audit.js`
 - Admin context automatically resolved from auth session
 

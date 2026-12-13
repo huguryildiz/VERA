@@ -1882,6 +1882,17 @@
     "severity": "high"
   },
   {
+    "id": "auth.provider.07",
+    "module": "Auth / Shared",
+    "area": "AuthProvider",
+    "story": "bootstrap safety timeout after sign-in",
+    "scenario": "Page loads with no session, then the user signs in while the bootstrap hangs; loading is released after 4 s",
+    "whyItMatters": "A sign-in during a database stall must not leave the admin on an endless loading screen.",
+    "risk": "Safety net only armed at mount, so a later sign-in that hangs keeps loading=true forever.",
+    "coverageStrength": "Strong",
+    "severity": "high"
+  },
+  {
     "id": "auth.oauth.01",
     "module": "Auth / Shared",
     "area": "AuthProvider",

@@ -70,7 +70,7 @@ next developer pays for.
 ### Workflow
 
 1. **Edit the relevant module** in `sql/migrations/`.
-2. **Test locally** — apply `000 → 009` to a fresh local Postgres instance
+2. **Test locally** — apply `000 → 010` to a fresh local Postgres instance
    and verify the resulting schema and behavior. The pgTAP suite in
    `sql/tests/` runs against this fresh DB.
 3. **Run the drift sentinels:**
@@ -145,7 +145,7 @@ developer asks "why does this column have NOT NULL with this specific
 default", the archive may contain the answer.
 
 When a new developer is told "look at the migrations to learn the schema",
-direct them at `001 → 009` only. Mention archive only if they need
+direct them at `001 → 010` only. Mention archive only if they need
 historical context for a specific decision.
 
 ---
