@@ -1,0 +1,50 @@
+name: DB health
+
+# Probes vera-prod and vera-demo every 15 minutes. Both run on the smallest
+# free Supabase compute, which can stall under memory pressure; a failed run
+# makes GitHub notify the workflow owner so the project can be restarted
+# before users hit a blank screen. GitHub may delay scheduled runs.
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: db-health
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    name: ${{ matrix.label }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: vera-prod
+            ref_secret: SUPABASE_PROJECT_REF_PROD
+            key_secret: VERA_PROD_ANON_KEY
+          - label: vera-demo
+            ref_secret: SUPABASE_PROJECT_REF_DEMO
+            key_secret: VERA_DEMO_ANON_KEY
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts/check-db-health.sh
+          sparse-checkout-cone-mode: false
+
+      - name: Probe database and auth
+        env:
+          PROJECT_REF: ${{ secrets[matrix.ref_secret] }}
+          ANON_KEY: ${{ secrets[matrix.key_secret] }}
+        run: |
+          if [ -z "$PROJECT_REF" ] || [ -z "$ANON_KEY" ]; then
+            echo "::error::Missing ${{ matrix.ref_secret }} or ${{ matrix.key_secret }} secret"
+            exit 1
+          fi
+          bash scripts/check-db-health.sh "${{ matrix.label }}" "https://${PROJECT_REF}.supabase.co" "$ANON_KEY"
