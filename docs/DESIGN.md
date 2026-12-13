@@ -2,7 +2,7 @@
 
 VERA is a multi-tenant academic jury evaluation platform. Jurors score capstone projects on any device; admins manage organizations, evaluation periods, rubrics, projects, jurors, analytics and the audit trail. The app is React + Vite on Vercel, backed by Supabase (Postgres with row-level security, Realtime, Edge Functions).
 
-This file is the single technical reference: architecture, security, data rules, testing, deployment, operations, runbooks and decision records. The product tour with screenshots is in [USER-GUIDE.md](USER-GUIDE.md). Working rules for contributors and AI agents are in [CLAUDE.md](../CLAUDE.md).
+This file is the single technical reference: architecture, security, data rules, testing, deployment, operations, runbooks and decision records. The product tour with screenshots is in [USER-GUIDE.md](USER-GUIDE.md). See [Contributing rules](#122-contributing-rules) for the development workflow.
 
 ## Keeping this file current
 
@@ -1351,7 +1351,7 @@ Page Object Models are in `e2e/poms/`, fixtures in `e2e/fixtures/`, helpers in `
 
 #### Authentication
 
-`e2e/global.setup.ts` signs in once per role through the Supabase auth endpoint and writes the session to the `e2e/.auth/` folder.
+[Global setup](../e2e/global.setup.ts) signs in once per configured admin role through Supabase Auth. It saves each session locally as `e2e/.auth/<role>.json`. Git ignores these files because they contain credentials.
 Projects that need an admin load the saved session as `storageState`. The `other` project starts unauthenticated. See `playwright.config.ts`.
 Juror specs use the entry-token flow.
 Never sign in inline inside a test body. Use `LoginPom.signIn()`, except in specs that test login itself.
@@ -1564,7 +1564,7 @@ Playwright browsers download on demand; run `npx playwright install` before the 
 
 ### 12.2 Contributing rules
 
-These rules follow [CLAUDE.md](../CLAUDE.md), which wins on any conflict.
+The maintainer’s local `CLAUDE.md` takes precedence if these rules conflict. [Git ignores](../.gitignore) that file and the local planning directory.
 
 - **Branching.** Work directly on `main`. There are no feature branches, no worktrees and no pull requests. Commit and push only when the maintainer asks.
 - **Shared checkout.** Several sessions can work in the same checkout. Review the diff before staging, stage by path, and read `git diff --cached` before committing.
@@ -1572,8 +1572,8 @@ These rules follow [CLAUDE.md](../CLAUDE.md), which wins on any conflict.
 - **Done means verified.** Tests and build pass, and the affected pages work in the running app against a real database with no console errors. Update tests and docs in the same change.
 - **Gates before finishing.** `npm run test -- --run`, `npm run build`, and the relevant sentinels: `npm run check:no-native-select`, `npm run check:no-nested-panels`, `npm run check:no-table-font-override`, `npm run check:js-size`, `npm run check:css-size`, `npm run check:db-types`, `npm run check:rls-tests`, `npm run check:rpc-tests`, `npm run check:edge-schema`, `npm run check:guideline-coverage`. CI also runs pgTAP on a fresh database and the E2E suites. A failing sentinel is fixed, or the sentinel is changed with the reason in the commit body.
 - **Database changes** follow [§14.3](#143-migration-workflow).
-- **Larger work** (more than three files, a migration with callers, a new test suite) gets a plan folder under `.claude/internal/plans/`, as [CLAUDE.md](../CLAUDE.md) describes.
-- **Code style.** Follow the UI conventions in [CLAUDE.md](../CLAUDE.md): `lucide-react` icons, `<FbAlert>` errors, `ConfirmDialog`, `CustomSelect`, file-size ceilings, and storage access only through [src/shared/storage/keys.js](../src/shared/storage/keys.js).
+- **Larger work** (more than three files, a migration with callers, a new test suite) gets a local plan folder at `.claude/internal/plans/YYYY-MM-DD-<slug>/`.
+- **Code style.** Follow the project UI conventions: `lucide-react` icons, `<FbAlert>` errors, `ConfirmDialog`, `CustomSelect`, file-size ceilings, and storage access only through [src/shared/storage/keys.js](../src/shared/storage/keys.js).
 
 ## 13. Environment variables
 
