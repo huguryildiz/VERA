@@ -21,7 +21,7 @@ const PASSWORD = process.env.E2E_ADMIN_PASSWORD || "";
  * actually rendered on the Reviews KPI strip
  * (`src/admin/features/reviews/ReviewsPage.jsx` lines 513–586) using helpers
  * `computeHighDisagreement` and `computeOutlierReviews` from
- * `src/admin/utils/reviewsKpiHelpers.js`.
+ * `src/admin/features/reviews/reviewsKpiHelpers.js`.
  *
  * Reference algorithms documented in
  * `.claude/internal/plans/test-quality-upgrade/phase-2-analytics-algorithms.md`:

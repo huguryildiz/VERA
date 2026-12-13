@@ -4,52 +4,7 @@
 // No React, no side-effects — safe to import anywhere.
 // ============================================================
 
-
-// ── CSV parser ────────────────────────────────────────────────
-// RFC 4180 compliant. Supports both comma and semicolon as delimiters.
-// Returns array of rows, each row is array of trimmed cell strings.
 import { formatDateTime } from "../../shared/lib/dateUtils";
-
-export function parseCsv(text) {
-  const rows = [];
-  let row = [];
-  let cur = "";
-  let inQuotes = false;
-  for (let i = 0; i < text.length; i++) {
-    const ch = text[i];
-    const next = text[i + 1];
-    if (ch === '"') {
-      if (inQuotes && next === '"') {
-        cur += '"';
-        i++;
-      } else {
-        inQuotes = !inQuotes;
-      }
-      continue;
-    }
-    if ((ch === "," || ch === ";") && !inQuotes) {
-      row.push(cur.trim());
-      cur = "";
-      continue;
-    }
-    if ((ch === "\n" || ch === "\r") && !inQuotes) {
-      if (cur.length || row.length) {
-        row.push(cur.trim());
-        rows.push(row);
-      }
-      row = [];
-      cur = "";
-      if (ch === "\r" && next === "\n") i++;
-      continue;
-    }
-    cur += ch;
-  }
-  if (cur.length || row.length) {
-    row.push(cur.trim());
-    rows.push(row);
-  }
-  return rows.filter((r) => r.some((c) => c !== ""));
-}
 
 // ── Numeric coercion ──────────────────────────────────────────
 // Strips surrounding quotes (Sheets sometimes wraps numbers in

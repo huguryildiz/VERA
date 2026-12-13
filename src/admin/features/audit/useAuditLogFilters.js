@@ -11,7 +11,7 @@ import {
   formatAuditTimestamp,
   getAuditDateRangeError,
   buildAuditParams,
-} from "@/admin/utils/auditUtils";
+} from "@/admin/utils/auditFilters";
 import { AUDIT_TABLE_COLUMNS } from "@/admin/utils/auditColumns";
 import { downloadTable } from "@/admin/utils/downloadTable";
 import { useAuth } from "@/auth";

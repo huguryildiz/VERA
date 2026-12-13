@@ -50,7 +50,7 @@ vi.mock("@/admin/selectors/filterPipeline", () => ({
   computeActiveFilterCount: () => 0,
 }));
 
-vi.mock("@/admin/utils/reviewsKpiHelpers", async (importOriginal) => {
+vi.mock("../reviewsKpiHelpers", async (importOriginal) => {
   const actual = await importOriginal();
   return {
     ...actual,

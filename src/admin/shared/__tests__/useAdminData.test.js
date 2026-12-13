@@ -24,7 +24,7 @@ vi.mock("@/shared/periodSort", () => ({
   sortPeriodsByStartDateDesc: (periods) => [...periods].sort((a, b) => b.start_date?.localeCompare(a.start_date || "") || 0),
 }));
 
-vi.mock("@/jury/shared/periodSelection", () => ({
+vi.mock("@/shared/periodSelection", () => ({
   pickDefaultPeriod: (periods) => periods.find((p) => p.status === "active") || periods[0] || null,
 }));
 

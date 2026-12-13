@@ -59,7 +59,7 @@ vi.mock("@/shared/periodSort", () => ({
   sortPeriodsByStartDateDesc: (arr) => arr,
 }));
 
-vi.mock("@/jury/shared/periodSelection", () => ({
+vi.mock("@/shared/periodSelection", () => ({
   pickDefaultPeriod: (arr) => arr?.[0] ?? null,
 }));
 

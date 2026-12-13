@@ -1,4 +1,5 @@
-import { formatAuditTimestamp, formatSentence, SEVERITY_META, getActorInfo } from './auditUtils';
+import { formatAuditTimestamp } from './auditFilters';
+import { formatSentence, SEVERITY_META, getActorInfo } from './auditUtils';
 
 const CHIP_MAP = {
   entry_tokens:        { label: 'QR Access' },

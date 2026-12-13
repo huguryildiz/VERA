@@ -2,26 +2,30 @@ import { describe, expect, it } from "vitest";
 import { qaTest } from "../../../test/qaTest.js";
 import {
   AUDIT_PAGE_SIZE,
-  CATEGORY_META,
-  SEVERITY_META,
-  ACTION_LABELS,
   parseSearchDateParts,
   parseAuditDateString,
   getAuditDateRangeError,
   buildAuditParams,
+} from "../auditFilters";
+import { ACTION_LABELS } from "../auditEvents";
+import { normalizeTeamMemberNames } from "../teamMemberNames";
+import {
+  CATEGORY_META,
+  SEVERITY_META,
   getInitials,
   getActorInfo,
   formatActionLabel,
   formatActionDetail,
-  normalizeTeamMemberNames,
-  groupByDay,
   formatSentence,
   formatDiffChips,
-  groupBulkEvents,
   formatEventMeta,
+} from "../auditUtils.js";
+import {
+  groupByDay,
+  groupBulkEvents,
   addDaySeparators,
   detectAnomalies,
-} from "../auditUtils.js";
+} from "../auditGrouping";
 
 describe("auditUtils — constants", () => {
   qaTest("audit.utils.01", () => {

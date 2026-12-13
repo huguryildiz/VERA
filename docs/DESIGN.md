@@ -99,7 +99,7 @@ src/
 ├── router.jsx           React Router v6 route tree (createBrowserRouter)
 ├── main.jsx             App entry
 ├── layouts/             RootLayout, AuthRouteLayout, AdminRouteLayout, DemoLayout
-├── landing/             Public landing page
+├── landing/             Public landing page and editorial styles in styles/
 ├── auth/
 │   ├── features/        login, register, forgot/reset password, verify-email,
 │   │                    invite, complete-profile, pending-review, grace-lock
@@ -115,9 +115,10 @@ src/
 │   ├── layout/          Sidebar and header chrome
 │   ├── analytics/       Dataset and export helpers for the Analytics page
 │   ├── selectors/       Derived-state selectors
-│   └── utils/           auditUtils, persist, sorting helpers
+│   └── utils/           audit helpers, teamMemberNames, persist, sorting helpers
 ├── charts/              Chart components
 ├── shared/
+│   ├── periodSelection.js  Default period selection across admin, jury and demo
 │   ├── api/             The only data-access layer
 │   ├── criteria/        Criteria normalization and validation
 │   ├── lib/             supabaseClient (Proxy), environment
@@ -127,6 +128,12 @@ src/
 ├── styles/              CSS per area plus variables.css tokens
 └── test/                qaTest helper and qa-catalog.json
 ```
+
+#### Shared imports
+
+Keep page-specific helpers and tests beside the page. Shared code inside an area may use area utilities. Keep imports from feature folders out of shared code. Global shared code also stays independent of admin, auth, jury and landing. DemoAdminLoader retains its existing auth context import. The admin API under `src/shared/api/admin/` belongs to the shared layer.
+
+[check-shared-imports.mjs](../scripts/check-shared-imports.mjs) checks direct JS and TypeScript imports, re-exports and literal dynamic imports in shared source folders. Use explicit paths instead of computed imports or module globs. The check skips `__tests__` directories and files with a `.test` or `.spec` suffix before the extension.
 
 #### API layer
 
@@ -553,7 +560,7 @@ The UI mirrors the lock with disabled inputs and a lock banner on the Criteria a
 
 ### 5.6 Default period
 
-There is no "current period" column. `pickDefaultPeriod` in [periodSelection.js](../src/jury/shared/periodSelection.js) picks the default scope in this order: most recent Published/Live, then most recent Closed, then the first Draft. The jury flow uses the period granted by the entry token. It falls back to `pickDefaultPeriod` only when no granted period is found ([useJuryLoading.js](../src/jury/shared/useJuryLoading.js)).
+There is no "current period" column. `pickDefaultPeriod` in [periodSelection.js](../src/shared/periodSelection.js) picks the default scope in this order: most recent Published/Live, then most recent Closed, then the first Draft. The jury flow uses the period granted by the entry token. It falls back to `pickDefaultPeriod` only when no granted period is found ([useJuryLoading.js](../src/jury/shared/useJuryLoading.js)).
 
 ## 6. Framework outcomes and scoring
 
@@ -803,7 +810,7 @@ Rows are append-only for application code. RLS on `audit_logs` allows `SELECT` a
 The code is the event catalog. Action strings are dotted (`noun.verb`), and each row also carries a `category` (`auth`, `access`, `data`, `config`, `security`) and a `severity`. The enum values are in [sql/migrations/002_tables.sql](../sql/migrations/002_tables.sql).
 
 - **Who emits an action:** search the action string in `sql/migrations/` and `supabase/functions/`.
-- **How it reads on screen:** `EVENT_META` in [src/admin/utils/auditUtils.js](../src/admin/utils/auditUtils.js) holds the label, the sentence template and the icon for every known action, including legacy aliases kept for old rows.
+- **How it reads on screen:** `EVENT_META` in [auditEvents.js](../src/admin/utils/auditEvents.js) includes [access events](../src/admin/utils/auditAccessEvents.js). It holds the label and optional sentence template for every known action, including legacy aliases kept for old rows.
 - **Unknown actions:** the page falls back to `<Table> created|updated|deleted` from the action string. Prefix matchers for `export.*` and `notification.*` run first.
 
 Each Audit Log row renders as two lines. The sentence line is `{actor} {verb} {resource}` from `formatSentence()`. The meta line starts with the raw action code and adds context from `formatEventMeta()`. `formatDiffChips()` shows changed fields, and `groupBulkEvents()` collapses bursts from one actor into a single item.
@@ -841,7 +848,7 @@ Each run makes these passes:
 3. **Sink drain.** If `AUDIT_SINK_WEBHOOK_URL` is set, it re-sends unsynced rows older than a short grace period to the sink and sets `synced_to_ext` on success.
 4. **Root anchoring** (9.5).
 
-The Audit Log page also runs `detectAnomalies()` from [src/admin/utils/auditUtils.js](../src/admin/utils/auditUtils.js) over the loaded rows. It shows a banner only and writes nothing.
+The Audit Log page also runs `detectAnomalies()` from [auditGrouping.js](../src/admin/utils/auditGrouping.js) over the loaded rows. It shows a banner only and writes nothing.
 
 ### 9.5 External sink and root anchoring
 

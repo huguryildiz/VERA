@@ -1,4 +1,4 @@
-// src/admin/hooks/useManageOrganizations.js
+// src/admin/features/organizations/useManageOrganizations.js
 // ============================================================
 // Organization/tenant CRUD state management.
 // Super-admin only — hook no-ops when `enabled` is false.
@@ -24,7 +24,7 @@ import {
   rejectJoinRequest,
   approveApplication,
   rejectApplication,
-} from "../../shared/api";
+} from "@/shared/api";
 
 const EMPTY_CREATE = {
   name: "",

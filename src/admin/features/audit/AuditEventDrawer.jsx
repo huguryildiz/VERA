@@ -5,10 +5,10 @@
 import { X, Clipboard, Check } from "lucide-react";
 import { useState } from "react";
 import "./AuditEventDrawer.css";
+import { formatAuditTimestamp } from "@/admin/utils/auditFilters";
 import {
   getActorInfo,
   formatActionLabel,
-  formatAuditTimestamp,
   formatSentence,
   formatDiffChips,
   CATEGORY_META,

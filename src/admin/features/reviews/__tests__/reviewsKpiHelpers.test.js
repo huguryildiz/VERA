@@ -1,5 +1,5 @@
 import { describe, expect } from "vitest";
-import { qaTest } from "../../../test/qaTest.js";
+import { qaTest } from "@/test/qaTest";
 import {
   computeCoverage,
   computePending,

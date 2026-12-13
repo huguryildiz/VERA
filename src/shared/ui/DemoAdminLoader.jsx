@@ -19,7 +19,7 @@ import {
   listPeriodOutcomes,
   listFrameworks,
 } from "@/shared/api";
-import { pickDefaultPeriod } from "@/jury/shared/periodSelection";
+import { pickDefaultPeriod } from "@/shared/periodSelection";
 
 import { Icon } from "lucide-react";
 

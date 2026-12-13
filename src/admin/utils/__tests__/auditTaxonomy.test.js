@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { qaTest } from "@/test/qaTest";
-import { EVENT_META } from "../auditUtils";
+import { EVENT_META } from "../auditEvents";
 
 // Canonical list of actions that should have EVENT_META entries
 // (typically emitted by RPCs, Edge Functions, or UI workflows)

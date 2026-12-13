@@ -1,4 +1,4 @@
-// Scans src/styles/**/*.css for `th` / `td` rules that hard-code typography
+// Scans global and landing styles for `th` / `td` rules that hard-code typography
 // (font-size, font-weight, padding, line-height) on generic cell selectors,
 // competing with the unified table-system.css tokens.
 //
@@ -117,6 +117,7 @@ function lineAt(idx, pos) {
 }
 
 walk(ROOT);
+walk(path.resolve(process.cwd(), "src/landing/styles"));
 
 if (VIOLATIONS.length === 0) {
   console.log("check-no-table-font-override: clean");

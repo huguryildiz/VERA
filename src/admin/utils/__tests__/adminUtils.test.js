@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { qaTest } from "../../../test/qaTest.js";
 import {
-  parseCsv,
   toNum,
   tsToMillis,
   cmp,
@@ -14,26 +13,6 @@ import {
   buildTimestampSearchText,
   formatTs,
 } from "../adminUtils.js";
-
-describe("admin/utils/adminUtils — parseCsv", () => {
-  qaTest("admin.utils.01", () => {
-    const rows = parseCsv("a,b,c\n1,2,3");
-    expect(rows).toHaveLength(2);
-    expect(rows[0]).toEqual(["a", "b", "c"]);
-    expect(rows[1]).toEqual(["1", "2", "3"]);
-  });
-
-  qaTest("admin.utils.02", () => {
-    // Semicolon delimiter
-    const rows = parseCsv('name;age\n"Doe, Jane";30');
-    expect(rows).toHaveLength(2);
-    expect(rows[0]).toEqual(["name", "age"]);
-    expect(rows[1]).toEqual(["Doe, Jane", "30"]);
-
-    // Empty text
-    expect(parseCsv("")).toEqual([]);
-  });
-});
 
 describe("admin/utils/adminUtils — toNum", () => {
   qaTest("admin.utils.03", () => {

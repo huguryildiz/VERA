@@ -7,7 +7,7 @@ vi.mock("@/shared/api", () => ({
   logExportInitiated: vi.fn(),
 }));
 
-vi.mock("@/admin/utils/auditUtils", () => ({
+vi.mock("@/admin/utils/auditFilters", () => ({
   AUDIT_PAGE_SIZE: 50,
   formatAuditTimestamp: vi.fn(() => ""),
   getAuditDateRangeError: vi.fn(() => null),

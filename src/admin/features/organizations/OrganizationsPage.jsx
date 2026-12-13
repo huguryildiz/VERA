@@ -7,7 +7,7 @@ import { Navigate } from "react-router-dom";
 import { useAdminContext } from "@/admin/shared/useAdminContext";
 import { useAuth } from "@/auth";
 import { useToast } from "@/shared/hooks/useToast";
-import { useManageOrganizations } from "@/admin/shared/useManageOrganizations";
+import { useManageOrganizations } from "./useManageOrganizations";
 import { Icon, Database, Plus, Search } from "lucide-react";
 import { FilterButton } from "@/shared/ui/FilterButton";
 import { updateOrganization, listUnlockRequests, resolveUnlockRequest, deleteOrganization } from "@/shared/api";

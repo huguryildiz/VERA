@@ -16,7 +16,7 @@ vi.mock("@/shared/lib/supabaseClient", () => ({
   },
 }));
 
-vi.mock("@/admin/utils/auditUtils", () => ({
+vi.mock("@/admin/utils/teamMemberNames", () => ({
   normalizeTeamMemberNames: (names) => names,
 }));
 

@@ -40,7 +40,7 @@ import JurorBadge from "@/admin/shared/JurorBadge";
 import PremiumTooltip from "@/shared/ui/PremiumTooltip";
 import CustomSelect from "@/shared/ui/CustomSelect";
 import { TeamMemberNames, TeamMembersInline } from "@/shared/ui/EntityMeta";
-import { computeCoverage, computeHighDisagreement, computeOutlierReviews } from "@/admin/utils/reviewsKpiHelpers";
+import { computeCoverage, computeHighDisagreement, computeOutlierReviews } from "./reviewsKpiHelpers";
 import "./styles/index.css";
 
 

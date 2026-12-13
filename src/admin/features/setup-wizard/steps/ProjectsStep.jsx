@@ -4,7 +4,7 @@ import { useToast } from "@/shared/hooks/useToast";
 import { KEYS } from "@/shared/storage/keys";
 import ImportCsvModal from "@/admin/shared/ImportCsvModal";
 import { parseProjectsCsv } from "@/admin/utils/csvParser";
-import { normalizeTeamMemberNames } from "@/admin/utils/auditUtils";
+import { normalizeTeamMemberNames } from "@/admin/utils/teamMemberNames";
 import { avatarGradient, initials } from "@/shared/ui/avatarColor";
 import { createProject } from "@/shared/api";
 import {

@@ -1,4 +1,4 @@
-// Scans src/styles/**/*.css for the "nested panel" anti-pattern documented in
+// Scans global and landing styles for the "nested panel" anti-pattern documented in
 // CLAUDE.md — inner sections inside cards that get their own background,
 // creating a floating-rectangle effect.
 //
@@ -119,6 +119,7 @@ function scanFile(file) {
 }
 
 walk(ROOT);
+walk(path.resolve(process.cwd(), "src/landing/styles"));
 
 if (VIOLATIONS.length) {
   console.error("Nested-panel violations found (CLAUDE.md: no inner panels).");

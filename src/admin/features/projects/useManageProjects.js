@@ -14,7 +14,7 @@ import {
   deleteProject,
   writeAuditLog,
 } from "@/shared/api";
-import { normalizeTeamMemberNames } from "@/admin/utils/auditUtils";
+import { normalizeTeamMemberNames } from "@/admin/utils/teamMemberNames";
 
 // Convert member input (string or string[]) to JSONB array format {name, order}
 function membersToJsonb(value) {

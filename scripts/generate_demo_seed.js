@@ -2354,7 +2354,7 @@ function adminEmailFor(displayName) {
 }
 
 // Derives audit taxonomy from action string. Mirrors the production EVENT_META
-// map in src/admin/utils/auditUtils.js and the category/severity defaults used
+// map in src/admin/utils/auditEvents.js and the category/severity defaults used
 // by supabase/functions/_shared/audit-log.ts (Edge Function path).
 function deriveAuditMeta(action) {
   let category = 'data', severity = 'info', actorType = 'admin';

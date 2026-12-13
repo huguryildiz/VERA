@@ -4298,6 +4298,28 @@
     "severity": "normal"
   },
   {
+    "id": "shared.periodSelection.01",
+    "module": "Shared / Lib",
+    "area": "periodSelection",
+    "story": "Select the default evaluation period",
+    "scenario": "Prefer open periods over closed periods, then the first draft. Return null for an empty list.",
+    "whyItMatters": "Admin and jury fallback views must open the same period.",
+    "risk": "A different selection can show scores from another period.",
+    "coverageStrength": "Strong",
+    "severity": "major"
+  },
+  {
+    "id": "shared.periodSelection.02",
+    "module": "Shared / Lib",
+    "area": "periodSelection",
+    "story": "Break date ties consistently",
+    "scenario": "Compare activation dates before creation dates and preserve input order on exact ties.",
+    "whyItMatters": "Admin and jury fallback views must open the same period.",
+    "risk": "A different selection can show scores from another period.",
+    "coverageStrength": "Strong",
+    "severity": "major"
+  },
+  {
     "id": "shared.periodSort.01",
     "module": "Shared / Lib",
     "area": "periodSort",
@@ -5622,10 +5644,10 @@
   {
     "id": "admin.utils.01",
     "module": "Admin / Utils",
-    "area": "adminUtils",
-    "story": "parseCsv \u2014 basic comma CSV",
-    "scenario": "parseCsv returns array of rows for comma-delimited input",
-    "whyItMatters": "CSV import relies on parseCsv to split rows and cells.",
+    "area": "csvParser",
+    "story": "Project CSV preview",
+    "scenario": "Read a comma-delimited file with quoted fields and a missing title, then check an empty file",
+    "whyItMatters": "Missing titles must be rejected without shifting members or advisor fields.",
     "risk": "Wrong parsing would silently corrupt juror/project bulk imports.",
     "coverageStrength": "Strong",
     "severity": "major"
@@ -5633,11 +5655,11 @@
   {
     "id": "admin.utils.02",
     "module": "Admin / Utils",
-    "area": "adminUtils",
-    "story": "parseCsv \u2014 semicolon delimiter",
-    "scenario": "parseCsv handles semicolon-separated CSV",
-    "whyItMatters": "European spreadsheet exports use semicolon delimiters.",
-    "risk": "Ignoring semicolons would split no cells, treating each row as one column.",
+    "area": "csvParser",
+    "story": "Juror CSV preview",
+    "scenario": "Read a semicolon-delimited file with a quoted name, a missing name and an empty file",
+    "whyItMatters": "Spreadsheet exports must preserve names and affiliations and reject unnamed jurors.",
+    "risk": "A delimiter error can shift a juror’s affiliation or email into the wrong field.",
     "coverageStrength": "Strong",
     "severity": "major"
   },

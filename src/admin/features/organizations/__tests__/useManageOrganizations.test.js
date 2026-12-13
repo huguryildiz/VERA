@@ -42,7 +42,7 @@ vi.mock("@/shared/api", () => ({
   rejectApplication: vi.fn().mockResolvedValue({ data: {}, error: null }),
 }));
 
-import { useManageOrganizations } from "@/admin/shared/useManageOrganizations";
+import { useManageOrganizations } from "../useManageOrganizations";
 import { updateOrganization, inviteOrgAdmin } from "@/shared/api";
 
 function makeOpts(overrides = {}) {

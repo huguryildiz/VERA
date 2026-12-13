@@ -1,4 +1,4 @@
-// src/admin/utils/reviewsKpiHelpers.js
+// src/admin/features/reviews/reviewsKpiHelpers.js
 
 /**
  * Projects where inter-juror σ exceeds `threshold` (default 10).

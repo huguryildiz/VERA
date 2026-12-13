@@ -41,7 +41,7 @@ vi.mock("@/shared/api", () => ({
   listFrameworks: (...args) => mockListFrameworks(...args),
 }));
 
-vi.mock("@/jury/shared/periodSelection", () => ({
+vi.mock("@/shared/periodSelection", () => ({
   pickDefaultPeriod: (...args) => mockPickDefaultPeriod(...args),
 }));
 
