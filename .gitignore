@@ -68,3 +68,6 @@ docs/superpowers/
 graphify-out/
 graph.html
 graph.json
+
+# Stray Deno lockfile at repo root (real one lives in supabase/functions)
+/deno.lock
